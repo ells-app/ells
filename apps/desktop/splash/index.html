@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ells</title>
+<style>
+  /* The colours of docs/design/DESIGN_SYSTEM.md (bg, ink, dim, line-3), light and dark. */
+  :root { --bg: #f4f5f5; --ink: #1b1f24; --dim: #5d6570; --mark: #3556a6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14171a; --ink: #e7e9eb; --dim: #9aa3ac; --mark: #7c9bea; } }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  p { margin: 0; font-size: 14px; color: var(--dim); }
+  strong { font-size: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 48 48" width="72" height="72" aria-hidden="true">
+    <path d="M6 6 H30 V16 H16 V30 H6 Z" fill="var(--ink)"/>
+    <path d="M42 42 H18 V32 H32 V18 H42 Z" fill="var(--ink)"/>
+    <rect x="20" y="20" width="8" height="8" rx="2" fill="var(--mark)"/>
+  </svg>
+  <strong>ells</strong>
+  <p id="state" role="status">켜는 중이에요.</p>
+</main>
+<script>
+  // Called by the window when the engine does not come up.
+  function failed() {
+    document.getElementById("state").textContent =
+      "켜지 못했어요. 창을 닫고 다시 켜 주세요. 계속되면 %APPDATA%\\ells\\logs 폴더의 기록을 확인해 주세요.";
+  }
+</script>
+</body>
+</html>

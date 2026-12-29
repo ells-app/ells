@@ -1,0 +1,167 @@
+{
+  "name": "출제, 풀이, 채점",
+  "nodes": [
+    {
+      "id": "quizzer",
+      "type": "session",
+      "label": "출제",
+      "group": "출제",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "과학 문단을 읽고 푸는 사람이 틀리기 쉬운 문제를 하나 만들고 정답을 적는다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question",
+            "answer"
+          ]
+        }
+      },
+      "ui": {
+        "memo": "풀 문제와 정답이 있어야 채점할 수 있다"
+      }
+    },
+    {
+      "id": "solver",
+      "type": "session",
+      "label": "풀이",
+      "group": "풀이",
+      "position": {
+        "x": 240,
+        "y": 0
+      },
+      "config": {
+        "runner": "ollama",
+        "model": "",
+        "role": "문제를 읽고 답과 풀이를 쓴다: {question}"
+      },
+      "ui": {
+        "memo": "내 PC의 모델이 어디서 틀리는지 본다"
+      }
+    },
+    {
+      "id": "grader",
+      "type": "session",
+      "label": "채점",
+      "group": "채점",
+      "position": {
+        "x": 480,
+        "y": 0
+      },
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "정답 {key}과 견주어 답안을 100점 만점으로 채점하고 고칠 점을 적는다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "ui": {
+        "memo": "틀린 곳을 짚어 다시 풀게 한다"
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "label": "틀린 것 모으기",
+      "group": "모으기",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "config": {
+        "name": "wrong-answers",
+        "format": "chat",
+        "source_node": "solver",
+        "input_of": "first",
+        "score_node": "grader",
+        "condition": "score < 85"
+      },
+      "ui": {
+        "memo": "틀렸던 문제를 학습 데이터로 남긴다"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_q_s",
+      "source": "quizzer",
+      "target": "solver",
+      "type": "handoff",
+      "config": {
+        "as": "question",
+        "mode": "field",
+        "field": "question"
+      }
+    },
+    {
+      "id": "e_s_g",
+      "source": "solver",
+      "target": "grader",
+      "type": "handoff",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_q_g",
+      "source": "quizzer",
+      "target": "grader",
+      "type": "handoff",
+      "config": {
+        "as": "key",
+        "mode": "field",
+        "field": "answer"
+      }
+    },
+    {
+      "id": "e_g_s",
+      "source": "grader",
+      "target": "solver",
+      "type": "loop",
+      "config": {
+        "as": "feedback",
+        "mode": "field",
+        "field": "feedback",
+        "condition": "score < 85",
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "e_g_e",
+      "source": "grader",
+      "target": "export",
+      "type": "handoff",
+      "config": {
+        "as": "grade"
+      }
+    }
+  ]
+}

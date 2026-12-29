@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems do not belong here. Please use [private vulnerability reporting](https://github.com/ells-app/ells/security/advisories/new).
+        Do not paste API keys or personal data. English and Korean are both fine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the example team "..."
+        2. Press run
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ells version
+      description: Shown in the "about" section of settings (정보). Write "source" and the commit if you run from source.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Which AI was involved?
+      multiple: true
+      options:
+        - None / practice mode
+        - Claude Code
+        - Codex CLI
+        - Gemini CLI
+        - Ollama
+        - API key
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Logs are in `%APPDATA%\ells`. Check them for private content before pasting.

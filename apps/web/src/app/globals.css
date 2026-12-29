@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* docs/design/DESIGN_SYSTEM.md sections 2 and 3. This is the only place colours, the font and shapes are defined
+   (lib/colors.test.ts fails on a colour written anywhere else). The dark set below replaces the same names. */
+@theme static {
+  --color-bg: #f4f5f5;
+  --color-surface: #ffffff;
+  --color-ink: #1b1f24;
+  --color-dim: #5d6570;
+  --color-line: #d8dbde;
+  --color-line-1: #2e7d68;
+  --color-line-2: #b9761c;
+  --color-line-3: #3556a6;
+  --color-line-4: #7a4fa0;
+  --color-line-5: #a23e48;
+  --color-outer: #878e96;
+  --color-alert: #b3261e;
+  --color-tint-pass: #e1e7f4;
+  --color-tint-out: #f6ebdb;
+  --color-on-tint-pass: #22345f;
+  --color-on-tint-out: #6b4410;
+  --color-on-ink: #ffffff; /* text and marks on an ink or alert fill */
+  --color-grid: #d3d7db; /* canvas dot grid */
+  /* The veil behind a question, behind the approval panel, around the tutorial's spotlight. */
+  --color-scrim: rgb(27 31 36 / 0.3);
+  --color-scrim-strong: rgb(0 0 0 / 0.55);
+  --color-scrim-soft: rgb(27 31 36 / 0.22);
+  --font-sans: "Noto Sans KR", "Noto Sans KR Variable", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --radius-field: 10px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+}
+
+/* Set on <html> before the first paint (lib/theme.ts). */
+:root[data-theme="dark"] {
+  --color-bg: #14171a;
+  --color-surface: #1d2125;
+  --color-ink: #e7e9eb;
+  --color-dim: #9aa3ac;
+  --color-line: #2e343a;
+  --color-line-1: #4db393;
+  --color-line-2: #dda04b;
+  --color-line-3: #7c9bea;
+  --color-line-4: #a98ad6;
+  --color-line-5: #d57079;
+  --color-outer: #6b737c;
+  --color-alert: #f2938c;
+  --color-tint-pass: #1f2942;
+  --color-tint-out: #3a2c17;
+  --color-on-tint-pass: #c9d6f5;
+  --color-on-tint-out: #f0d3a6;
+  --color-on-ink: #14171a;
+  --color-grid: #2a3035;
+  --color-scrim: rgb(0 0 0 / 0.55);
+  --color-scrim-strong: rgb(0 0 0 / 0.7);
+  --color-scrim-soft: rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+:root { color-scheme: light; }
+
+/* Code-like elements keep the one font (section 2: no monospace). */
+code, kbd, pre, samp, textarea, input, select, button { font-family: var(--font-sans); }
+
+:focus-visible { outline: 2px solid var(--color-line-3); outline-offset: 2px; }
+
+@layer components {
+  /* Buttons are pills: primary (ink), secondary (ink outline), quiet (line outline) for small controls. */
+  .btn, .btn-primary, .btn-secondary, .btn-quiet { @apply inline-flex min-h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] disabled:cursor-default disabled:opacity-40; }
+  .btn-primary { @apply min-h-10 border-[1.5px] border-ink bg-ink font-bold text-on-ink; }
+  .btn-secondary { @apply min-h-10 border-[1.5px] border-ink bg-surface font-medium text-ink; }
+  .btn-quiet { @apply border border-line bg-surface text-ink enabled:hover:border-ink; }
+  /* Segmented toggle: a white pill with the chosen part in ink. */
+  .segmented { @apply inline-flex rounded-full border border-line bg-surface p-[3px]; }
+  .segmented > * { @apply min-h-8 rounded-full px-4 text-[13.5px] font-medium aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-on-ink; }
+  /* Filled inputs without a border. */
+  .field { @apply w-full min-h-10 rounded-field bg-bg px-3 py-2 text-sm text-ink outline-none placeholder:text-dim focus-visible:outline-2 focus-visible:outline-line-3; }
+  .chip, .chip-in, .chip-out { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs; }
+  .chip-in { @apply bg-bg text-ink; }
+  .chip-out { @apply bg-tint-out text-on-tint-out; }
+  .card { @apply rounded-card border border-line bg-surface; }
+  .card-active { @apply rounded-card border-2 border-ink bg-surface; }
+  .panel-title { @apply text-[15px] font-black; }
+  /* The one column of a reading screen (runs, a run's result, a comparison). */
+  .page-column { @apply mx-auto w-full max-w-[1120px]; }
+}
+
+/* React Flow in the same palette. */
+.react-flow {
+  --xy-background-color: var(--color-bg);
+  --xy-edge-stroke: var(--color-line-3);
+  --xy-edge-stroke-selected: var(--color-ink);
+  --xy-connectionline-stroke: var(--color-ink);
+  --xy-handle-background-color: var(--color-ink);
+  --xy-handle-border-color: var(--color-surface);
+  --xy-controls-button-background-color: var(--color-surface);
+  --xy-controls-button-background-color-hover: var(--color-bg);
+  --xy-controls-button-color: var(--color-ink);
+  --xy-controls-button-color-hover: var(--color-ink);
+  --xy-controls-button-border-color: var(--color-line);
+  --xy-controls-box-shadow: none;
+  --xy-edge-label-background-color: var(--color-surface);
+  --xy-edge-label-color: var(--color-ink);
+}
+.react-flow__attribution {
+  display: none;
+}
+
+/* Stage boxes draw themselves; drop React Flow's default group look. */
+.react-flow .react-flow__node-group { background: transparent; border: none; padding: 0; text-align: left; box-shadow: none; }
+
+/* Zoomed far out (lib/zoom.ts): card detail lines and connection labels are too small to read, so leave them out. */
+.zoomed-out .node-detail, .zoomed-out .react-flow__edge-note { visibility: hidden; }
+
+/* Connection points stay out of sight until the pointer is on the station. */
+.react-flow .station-handle { width: 9px; height: 9px; opacity: 0; }
+.react-flow__node:hover .station-handle, .react-flow__node.selected .station-handle { opacity: 1; }
+/* The dot is small; what takes the pointer is not (24px). */
+.react-flow .station-handle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; translate: -50% -50%; border-radius: 50%; }
+.react-flow__node:hover .station-add { opacity: 1; }
+/* A card's outgoing dot: the size of the incoming one, outline only, always in sight. */
+.react-flow .station-handle.card-out { width: 27px; height: 27px; opacity: 1; background: var(--color-surface); border-width: 3px; border-style: solid; }
+.station-add:focus-within { opacity: 1; }
+
+/* Zoomed out: stations and names only. */
+.station-far > :not(:first-child):not([data-testid^="warn-"]) { display: none; }
+
+/* A name that would overlap another is left out until the pointer is on its station (canvas/StationNames.tsx). */
+.station-label[data-crowded] { visibility: hidden; }
+.react-flow__node:hover { z-index: 1001 !important; }
+.react-flow__node:hover .station-label[data-crowded] { visibility: visible; }
+.react-flow__node:hover .station-label[data-crowded] { text-shadow: 0 0 3px var(--color-surface), 0 0 3px var(--color-surface), 0 0 3px var(--color-surface), 0 0 3px var(--color-surface); }

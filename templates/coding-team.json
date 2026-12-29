@@ -1,0 +1,118 @@
+{
+  "edges": [
+    {
+      "config": {
+        "as": "plan",
+        "mode": "full"
+      },
+      "id": "e_plan_code",
+      "source": "planner",
+      "target": "coder",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "code",
+        "mode": "full"
+      },
+      "id": "e_code_review",
+      "source": "coder",
+      "target": "reviewer",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "feedback",
+        "condition": "approved == false",
+        "field": "feedback",
+        "max_iterations": 3,
+        "mode": "field"
+      },
+      "id": "e_review_code_loop",
+      "source": "reviewer",
+      "target": "coder",
+      "type": "loop"
+    }
+  ],
+  "name": "코딩 팀 (기획, 코더, 리뷰어)",
+  "nodes": [
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "요청: (여기에 만들고 싶은 것을 적으세요)",
+        "model": "sonnet",
+        "output_format": "text",
+        "role": "요청을 읽고 구현 계획을 단계별로 쓴다. 파일 구조와 검증 방법을 포함한다.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "기획",
+      "id": "planner",
+      "label": "기획",
+      "position": {
+        "x": 80,
+        "y": 160
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [
+          "Read",
+          "Write",
+          "Edit"
+        ],
+        "input_template": "{{inputs.plan}}\n\n리뷰어 피드백(있다면 반영):\n{{inputs.feedback}}",
+        "model": "sonnet",
+        "output_format": "text",
+        "role": "계획대로 코드를 작성한다. 피드백이 있으면 그 지적만 고친다.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "구현",
+      "id": "coder",
+      "label": "코더",
+      "position": {
+        "x": 420,
+        "y": 160
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [
+          "Read"
+        ],
+        "input_template": "{{inputs.code}}",
+        "model": "sonnet",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "approved",
+            "feedback"
+          ],
+          "type": "object"
+        },
+        "role": "코드를 계획과 대조해 검토한다. 통과면 approved=true, 아니면 false 와 고칠 점을 feedback 에 쓴다.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "검토",
+      "id": "reviewer",
+      "label": "리뷰어",
+      "position": {
+        "x": 760,
+        "y": 160
+      },
+      "type": "session"
+    }
+  ]
+}

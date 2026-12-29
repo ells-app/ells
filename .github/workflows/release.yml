@@ -1,0 +1,50 @@
+# A `v*` tag builds the Windows installer and puts it, with SHA256SUMS.txt, into a DRAFT release.
+# Nothing is published by itself, and no secret or key is needed beyond the token GitHub gives every run.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: astral-sh/setup-uv@v10.4.2  # no major-version tags since v8
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Check the tag against the app version
+        shell: pwsh
+        run: |
+          $version = (Get-Content apps/desktop/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "tag $env:GITHUB_REF_NAME does not match version $version" }
+
+      - run: npm run setup
+
+      - run: npm test
+
+      - run: npm run build:desktop
+
+      # Signing goes here when there is a certificate (for example SignPath): sign the .exe in
+      # apps/desktop/build/release and write SHA256SUMS.txt again.
+
+      - name: Draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @(Get-ChildItem apps/desktop/build/release -File | ForEach-Object FullName)
+          gh release create $env:GITHUB_REF_NAME @files --draft --verify-tag --title "ells $env:GITHUB_REF_NAME" --notes-file .github/release-notes.md

@@ -1,0 +1,116 @@
+{
+  "name": "코드 리뷰 팀",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "코드 파일 넣기",
+      "config": {
+        "kind": "file"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "bugs",
+      "type": "session",
+      "label": "버그 찾기",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "코드를 읽고 버그와 위험한 처리를 찾는다. 줄이나 함수 이름을 대고 왜 문제인지 쓴다. 코드를 고쳐 쓰지는 않는다."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "readable",
+      "type": "session",
+      "label": "읽기 쉬움 검토",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "코드를 읽고 이름, 구조, 주석에서 읽기 어려운 곳을 짚는다. 코드를 고쳐 쓰지는 않는다."
+      },
+      "position": {
+        "x": 240,
+        "y": 200
+      }
+    },
+    {
+      "id": "merge",
+      "type": "session",
+      "label": "종합",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "두 검토를 합쳐 중요한 것부터 정리한 리뷰 문서를 쓴다. 겹치는 지적은 하나로 묶는다."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "받기",
+      "config": {
+        "title": "코드 리뷰"
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_bugs",
+      "source": "input",
+      "target": "bugs",
+      "type": "handoff",
+      "config": {
+        "as": "코드"
+      }
+    },
+    {
+      "id": "e_input_readable",
+      "source": "input",
+      "target": "readable",
+      "type": "handoff",
+      "config": {
+        "as": "코드"
+      }
+    },
+    {
+      "id": "e_bugs_merge",
+      "source": "bugs",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "버그"
+      }
+    },
+    {
+      "id": "e_readable_merge",
+      "source": "readable",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "읽기 쉬움"
+      }
+    },
+    {
+      "id": "e_merge_output",
+      "source": "merge",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "name": "문제집 만들기 팀",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "단원 글 넣기",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "writer",
+      "type": "session",
+      "label": "출제",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "단원 글을 읽고 문제 다섯 개와 정답, 풀이를 만든다. '고칠 것' 의견이 들어오면 그 문제를 고쳐 다섯 개를 다시 모두 적는다."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "other_solver",
+      "type": "session",
+      "label": "다른 AI가 풀기",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "문제집의 정답과 풀이는 보지 말고 문제를 직접 푼다. 문제마다 내 답을 적고, 뜻이 둘로 읽히는 문제가 있으면 말한다."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "check",
+      "type": "session",
+      "label": "문제 확인",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "문제집의 정답과 다른 AI의 답을 견주어 틀렸거나 애매한 문제를 찾는다. 모두 괜찮으면 ok 를 true 로 한다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "problems": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "problems"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "받기",
+      "config": {
+        "title": "문제집"
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_writer",
+      "source": "input",
+      "target": "writer",
+      "type": "handoff",
+      "config": {
+        "as": "단원 글"
+      }
+    },
+    {
+      "id": "e_writer_other_solver",
+      "source": "writer",
+      "target": "other_solver",
+      "type": "handoff",
+      "config": {
+        "as": "문제집"
+      }
+    },
+    {
+      "id": "e_writer_check",
+      "source": "writer",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "문제집"
+      }
+    },
+    {
+      "id": "e_other_solver_check",
+      "source": "other_solver",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "다른 AI의 답"
+      }
+    },
+    {
+      "id": "e_check_writer",
+      "source": "check",
+      "target": "writer",
+      "type": "loop",
+      "config": {
+        "as": "고칠 것",
+        "condition": "ok == false",
+        "max_iterations": 2,
+        "mode": "field",
+        "field": "problems"
+      }
+    },
+    {
+      "id": "e_writer_output",
+      "source": "writer",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

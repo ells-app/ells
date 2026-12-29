@@ -1,0 +1,145 @@
+{
+  "name": "글 다듬기 팀",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "초안 넣기",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "critic",
+      "type": "session",
+      "label": "비평",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "글을 읽고 주장, 근거, 구성, 문장에서 고칠 점을 구체적으로 쓴다. 고친 글과 점수 의견이 들어오면 그 글을 비평한다."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "rewrite",
+      "type": "session",
+      "label": "고치기",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "초안과 비평을 읽고 글 전체를 고쳐 쓴다. 글쓴이의 뜻과 말투는 지킨다. 고친 글만 적는다."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "score",
+      "type": "session",
+      "label": "점수 매기기",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "고친 글에 100점 만점 점수를 매기고, 더 고칠 점을 적는다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "받기",
+      "config": {
+        "title": "다듬은 글"
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_critic",
+      "source": "input",
+      "target": "critic",
+      "type": "handoff",
+      "config": {
+        "as": "초안"
+      }
+    },
+    {
+      "id": "e_critic_rewrite",
+      "source": "critic",
+      "target": "rewrite",
+      "type": "handoff",
+      "config": {
+        "as": "비평"
+      }
+    },
+    {
+      "id": "e_input_rewrite",
+      "source": "input",
+      "target": "rewrite",
+      "type": "handoff",
+      "config": {
+        "as": "초안"
+      }
+    },
+    {
+      "id": "e_rewrite_score",
+      "source": "rewrite",
+      "target": "score",
+      "type": "handoff",
+      "config": {
+        "as": "고친 글"
+      }
+    },
+    {
+      "id": "e_score_critic",
+      "source": "score",
+      "target": "critic",
+      "type": "loop",
+      "config": {
+        "as": "점수 의견",
+        "condition": "score < 85",
+        "max_iterations": 3,
+        "mode": "field",
+        "field": "feedback"
+      }
+    },
+    {
+      "id": "e_rewrite_output",
+      "source": "rewrite",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

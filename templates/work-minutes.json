@@ -1,0 +1,61 @@
+{
+  "name": "회의록 정리 팀",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "메모 넣기",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "minutes",
+      "type": "session",
+      "label": "결정과 할 일 뽑기",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "회의 메모를 읽고 '결정 사항', '할 일', '담당자와 기한' 제목으로 정리한다. 메모에 담당자나 기한이 없으면 '정해지지 않음'이라고 적고 지어내지 않는다."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "받기",
+      "config": {
+        "title": "회의록"
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_minutes",
+      "source": "input",
+      "target": "minutes",
+      "type": "handoff",
+      "config": {
+        "as": "메모"
+      }
+    },
+    {
+      "id": "e_minutes_output",
+      "source": "minutes",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

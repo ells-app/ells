@@ -1,0 +1,24 @@
+{
+  "name": "ells",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first canvas for building and measuring AI research loops",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -n engine,web -c blue,green --kill-others-on-fail \"npm:dev:engine\" \"npm:dev:web\"",
+    "dev:engine": "node scripts/dev-engine.mjs",
+    "dev:web": "npm --prefix apps/web run dev",
+    "test": "concurrently -n engine,web -c blue,green \"npm:test:engine\" \"npm:test:web\"",
+    "test:engine": "node scripts/uv.mjs run --directory apps/engine pytest",
+    "test:web": "npm --prefix apps/web run test",
+    "gen:types": "node scripts/gen-types.mjs",
+    "build:switch": "node scripts/build-switch.mjs",
+    "build:desktop": "node scripts/build-desktop.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "rimraf": "^6.0.1"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ells",
+  "mainBinaryName": "ells",
+  "version": "0.1.0",
+  "identifier": "io.github.ells-app.ells",
+  "build": {
+    "frontendDist": "../splash"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "moonlike1412",
+    "homepage": "https://github.com/ells-app/ells",
+    "shortDescription": "AI teams and training loops on a canvas, on your own PC",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "resources": {
+      "../build/dist/ells-engine/": "engine/",
+      "../../../LICENSE": "LICENSE",
+      "../../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md"
+    },
+    "windows": {
+      "certificateThumbprint": null,
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean", "English"],
+        "customLanguageFiles": {
+          "Korean": "windows/Korean.nsh",
+          "English": "windows/English.nsh"
+        },
+        "installerHooks": "windows/hooks.nsh"
+      }
+    }
+  }
+}

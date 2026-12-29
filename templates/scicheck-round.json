@@ -1,0 +1,268 @@
+{
+  "edges": [
+    {
+      "config": {},
+      "id": "e_prepare_rollout",
+      "source": "prepare",
+      "target": "rollout",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_rollout_score",
+      "source": "rollout",
+      "target": "score",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_score_analyze",
+      "source": "score",
+      "target": "analyze",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_analyze_targeted_gen",
+      "source": "analyze",
+      "target": "targeted_gen",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_targeted_gen_verify_new",
+      "source": "targeted_gen",
+      "target": "verify_new",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_verify_new_audit",
+      "source": "verify_new",
+      "target": "audit",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_audit_build_data",
+      "source": "audit",
+      "target": "build_data",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_build_data_train",
+      "source": "build_data",
+      "target": "train",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_train_register",
+      "source": "train",
+      "target": "register",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_register_eval",
+      "source": "register",
+      "target": "eval",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_eval_promote",
+      "source": "eval",
+      "target": "promote",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_promote_check_stop",
+      "source": "promote",
+      "target": "check_stop",
+      "type": "handoff"
+    }
+  ],
+  "name": "scicheck 라운드",
+  "nodes": [
+    {
+      "config": {
+        "step": "prepare"
+      },
+      "group": "준비와 롤아웃",
+      "id": "prepare",
+      "label": "준비",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "rollout"
+      },
+      "group": "준비와 롤아웃",
+      "id": "rollout",
+      "label": "롤아웃",
+      "position": {
+        "x": 220,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "score"
+      },
+      "group": "준비와 롤아웃",
+      "id": "score",
+      "label": "자동 채점",
+      "position": {
+        "x": 440,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "analyze"
+      },
+      "group": "준비와 롤아웃",
+      "id": "analyze",
+      "label": "티처 오답 분석",
+      "position": {
+        "x": 660,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "targeted_gen"
+      },
+      "group": "데이터 생성",
+      "id": "targeted_gen",
+      "label": "티처 맞춤 문항 생성",
+      "position": {
+        "x": 0,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "verify_new"
+      },
+      "group": "데이터 생성",
+      "id": "verify_new",
+      "label": "도구 검증",
+      "position": {
+        "x": 220,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "audit"
+      },
+      "group": "데이터 생성",
+      "id": "audit",
+      "label": "Opus 감사",
+      "position": {
+        "x": 440,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "build_data"
+      },
+      "group": "데이터 생성",
+      "id": "build_data",
+      "label": "학습 데이터 내보내기",
+      "position": {
+        "x": 660,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "init_adapter": "{best_adapter}",
+        "preset": "scicheck-qlora"
+      },
+      "group": "학습과 평가",
+      "id": "train",
+      "label": "학습",
+      "position": {
+        "x": 0,
+        "y": 400
+      },
+      "type": "train"
+    },
+    {
+      "config": {
+        "base_model": "qwen3:14b",
+        "model_name": "ells-scicheck:r{round}",
+        "parameters": {
+          "num_ctx": 4096,
+          "temperature": 0.2
+        }
+      },
+      "group": "학습과 평가",
+      "id": "register",
+      "label": "Ollama 등록",
+      "position": {
+        "x": 220,
+        "y": 400
+      },
+      "type": "register"
+    },
+    {
+      "config": {
+        "baseline_model": "{best_model}",
+        "preset": "scicheck-dev",
+        "scorer": "scicheck-f1"
+      },
+      "group": "학습과 평가",
+      "id": "eval",
+      "label": "scicheck dev 평가",
+      "position": {
+        "x": 440,
+        "y": 400
+      },
+      "type": "eval"
+    },
+    {
+      "config": {
+        "preset": "scicheck"
+      },
+      "group": "학습과 평가",
+      "id": "promote",
+      "label": "승격 규칙",
+      "position": {
+        "x": 0,
+        "y": 600
+      },
+      "type": "promote"
+    },
+    {
+      "config": {
+        "step": "check_stop"
+      },
+      "group": "학습과 평가",
+      "id": "check_stop",
+      "label": "종료 조건 판정",
+      "position": {
+        "x": 220,
+        "y": 600
+      },
+      "type": "scicheck"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+node_modules/
+.next/
+.venv/
+.uv-python/
+__pycache__/
+.pytest_cache/
+data/
+.env
+*.log
+apps/web/next-env.d.ts
+*.tsbuildinfo
+apps/web/openapi.json
+ellsSwitch.exe
+AgentLoomSwitch.exe
+*.db
+*.db-*
+*.db.*
+
+# the installed app's build output
+apps/web/out/
+apps/desktop/build/
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

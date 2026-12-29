@@ -1,0 +1,175 @@
+{
+  "name": "탐구 보고서 검토 팀",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "보고서 넣기",
+      "config": {
+        "kind": "file"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "logic",
+      "type": "session",
+      "label": "논리 검토",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "탐구 보고서를 읽고 가설, 방법, 결과, 결론이 서로 이어지는지 검토한다. 끊기는 곳을 문장 단위로 짚고 이유를 쓴다."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "design",
+      "type": "session",
+      "label": "실험 설계 검토",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "탐구 보고서의 실험 설계를 검토한다. 변인 통제, 반복 측정, 측정 횟수, 오차를 살피고 바로 고칠 수 있는 제안을 쓴다."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "style",
+      "type": "session",
+      "label": "문장 다듬기",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "탐구 보고서의 문장을 검토한다. 모호하거나 어색한 문장을 골라 고친 문장을 함께 적는다."
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "summary",
+      "type": "session",
+      "label": "종합 피드백",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "보고서와 세 검토를 읽고 학생에게 줄 피드백 문서를 쓴다. 제목 아래에 논리, 실험 설계, 문장, 종합 순서로 적고, 가장 먼저 고칠 것 세 가지를 뽑는다. 검토에 없는 지적은 지어내지 않는다."
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "받기",
+      "config": {
+        "title": "종합 피드백"
+      },
+      "position": {
+        "x": 1200,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_logic",
+      "source": "input",
+      "target": "logic",
+      "type": "handoff",
+      "config": {
+        "as": "보고서"
+      }
+    },
+    {
+      "id": "e_logic_design",
+      "source": "logic",
+      "target": "design",
+      "type": "handoff",
+      "config": {
+        "as": "논리 검토"
+      }
+    },
+    {
+      "id": "e_input_design",
+      "source": "input",
+      "target": "design",
+      "type": "handoff",
+      "config": {
+        "as": "보고서"
+      }
+    },
+    {
+      "id": "e_design_style",
+      "source": "design",
+      "target": "style",
+      "type": "handoff",
+      "config": {
+        "as": "실험 설계 검토"
+      }
+    },
+    {
+      "id": "e_input_style",
+      "source": "input",
+      "target": "style",
+      "type": "handoff",
+      "config": {
+        "as": "보고서"
+      }
+    },
+    {
+      "id": "e_input_summary",
+      "source": "input",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "보고서"
+      }
+    },
+    {
+      "id": "e_logic_summary",
+      "source": "logic",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "논리 검토"
+      }
+    },
+    {
+      "id": "e_design_summary",
+      "source": "design",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "실험 설계 검토"
+      }
+    },
+    {
+      "id": "e_style_summary",
+      "source": "style",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "문장 검토"
+      }
+    },
+    {
+      "id": "e_summary_output",
+      "source": "summary",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "edges": [
+    {
+      "config": {
+        "mode": "full"
+      },
+      "id": "e_eval_promote",
+      "source": "eval",
+      "target": "promote",
+      "type": "handoff"
+    }
+  ],
+  "name": "scicheck 평가와 승격 규칙",
+  "nodes": [
+    {
+      "config": {
+        "baseline_model": "qwen3:14b",
+        "model": "my-model:latest",
+        "preset": "scicheck-dev",
+        "scorer": "scicheck-f1"
+      },
+      "id": "eval",
+      "label": "scicheck dev 평가",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "eval"
+    },
+    {
+      "config": {
+        "preset": "scicheck"
+      },
+      "id": "promote",
+      "label": "승격 규칙",
+      "position": {
+        "x": 320,
+        "y": 0
+      },
+      "type": "promote"
+    }
+  ]
+}

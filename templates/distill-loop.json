@@ -1,0 +1,280 @@
+{
+  "edges": [
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_student",
+      "source": "ds",
+      "target": "student",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_grader",
+      "source": "ds",
+      "target": "grader",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_grader",
+      "source": "student",
+      "target": "grader",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "feedback",
+        "condition": "score < 85",
+        "field": "feedback",
+        "max_iterations": 5,
+        "mode": "field"
+      },
+      "id": "e_grader_student_loop",
+      "source": "grader",
+      "target": "student",
+      "type": "loop"
+    },
+    {
+      "config": {
+        "as": "grade",
+        "condition": "score >= 85",
+        "mode": "full",
+        "required": true
+      },
+      "id": "e_grader_verify",
+      "source": "grader",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_verify",
+      "source": "ds",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_verify",
+      "source": "student",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "verdict",
+        "condition": "ok == true",
+        "mode": "full",
+        "required": true
+      },
+      "id": "e_verify_approve",
+      "source": "verify",
+      "target": "approve",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_approve",
+      "source": "student",
+      "target": "approve",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "approved",
+        "mode": "full"
+      },
+      "id": "e_approve_checkpoint",
+      "source": "approve",
+      "target": "checkpoint",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "approved",
+        "mode": "full"
+      },
+      "id": "e_checkpoint_export",
+      "source": "checkpoint",
+      "target": "export",
+      "type": "handoff"
+    }
+  ],
+  "name": "증류 루프 (티처 Claude, 학생 Ollama, 채점, 재시도)",
+  "nodes": [
+    {
+      "config": {
+        "glob": "*.md",
+        "path": "data/datasets/papers",
+        "shuffle": false,
+        "source": "folder"
+      },
+      "group": "데이터 준비",
+      "id": "ds",
+      "label": "논문 데이터셋",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "dataset"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "다음 연구 요약을 읽고 과제를 수행하세요.\n\n--- 연구 요약 ---\n{{inputs.paper}}\n--- 끝 ---\n\n[채점자 피드백 — 비어 있으면 첫 시도입니다. 있으면 지적된 점을 모두 고쳐서 다시 쓰세요]\n{{inputs.feedback}}",
+        "model": "",
+        "output_format": "text",
+        "params": {},
+        "role": "너는 과학 논문 읽기를 연습하는 학생이다. 연구 요약을 읽고 두 가지를 한국어로 쓴다.\n1) 요약: 연구 질문, 방법, 핵심 결과, 저자의 결론을 3~5문장으로.\n2) 과학적 오류 분석: 방법·통계·결론에서 과학적으로 문제가 있는 부분을 모두 찾아, 각각 '무엇이 문제인지'와 '왜 문제인지(근거)'를 쓴다. 상관과 인과의 혼동, 표본·대표성, 대조군, p값 해석, 외삽·일반화를 특히 살핀다.\n문제가 없는 것을 있다고 지어내지 말고, 확신이 없으면 '추측'이라고 밝힌다.\n출력 형식은 '## 요약' 과 '## 과학적 오류 분석' 두 제목을 그대로 쓴다.",
+        "runner": "ollama",
+        "workdir": "shared"
+      },
+      "group": "데이터 준비",
+      "id": "student",
+      "label": "학생",
+      "position": {
+        "x": 240,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "## 연구 요약 (원문)\n{{inputs.paper}}\n\n## 학생의 답\n{{inputs.answer}}\n\n위 학생의 답을 채점하세요. score(0~100), feedback, errors 를 JSON 으로.",
+        "model": "sonnet",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "errors": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "feedback": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "score",
+            "feedback",
+            "errors"
+          ],
+          "type": "object"
+        },
+        "params": {},
+        "role": "너는 엄격하지만 공정한 과학 논문 채점자다. 학생의 답을 연구 요약 원문과 대조해 100점 만점으로 채점한다.\n배점: 요약의 정확성 30점, 실제로 있는 과학적 오류를 빠짐없이 찾았는가 40점, 지적의 근거가 타당하고 없는 오류를 지어내지 않았는가 20점, 형식(두 제목을 지켰는가) 10점.\nfeedback 에는 학생이 다음 시도에서 고쳐야 할 점을 구체적으로(어느 문장의 무엇이 틀렸는지, 어떤 오류를 놓쳤는지) 쓴다. errors 에는 학생 답에서 발견한 문제를 한 줄씩 담는다 (없으면 빈 목록).\n반드시 JSON 객체 하나만 출력한다.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "채점",
+      "id": "grader",
+      "label": "채점과 분석",
+      "position": {
+        "x": 480,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "## 연구 요약 (원문)\n{{inputs.paper}}\n\n## 학생의 답\n{{inputs.answer}}\n\n## 채점 결과\n{{inputs.grade}}\n\n이 답을 학습 데이터로 써도 되는지 검수하세요. ok(true/false)와 reason 을 JSON 으로.",
+        "model": "opus",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "params": {},
+        "role": "너는 학습 데이터 최종 검수자다. 채점을 통과한 학생의 답이 '모델 학습 데이터'로 쓰기에 안전한지 확인한다.\n확인할 것: 연구 요약에 없는 사실을 지어내지 않았는지, 과학적 오류 지적이 실제로 타당한지, 채점자가 놓친 심각한 오류가 없는지, 형식이 지켜졌는지.\n다음처럼 학습에 해로운 '심각한' 문제가 있을 때만 ok 를 false 로 하고 reason 에 이유를 쓴다: (1) 핵심 주장이 원문과 모순되거나 원문에 없는 사실을 지어냈다, (2) 틀린 과학적 지적을 사실처럼 단정했다, (3) 요구한 두 제목(## 요약, ## 과학적 오류 분석)이 없다.\n표현이 다소 어색하거나, 지적이 일부 겹치거나, 사소한 누락·추측 표기가 있는 정도는 문제로 보지 않고 ok 를 true 로 한다. 완벽하지 않아도 학습에 쓸 만하면 통과시킨다.\n반드시 JSON 객체 하나만 출력한다.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "검증과 내보내기",
+      "id": "verify",
+      "label": "중간 검증",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "message": "이 답을 학습 데이터로 써도 되는지 확인하고 승인하세요. 한 번 승인하면 이 실행의 나머지 항목은 자동으로 통과합니다.",
+        "once_per_run": true
+      },
+      "group": "검증과 내보내기",
+      "id": "approve",
+      "label": "사람 승인",
+      "position": {
+        "x": 480,
+        "y": 340
+      },
+      "type": "human"
+    },
+    {
+      "config": {},
+      "group": "검증과 내보내기",
+      "id": "checkpoint",
+      "label": "체크포인트",
+      "position": {
+        "x": 720,
+        "y": 340
+      },
+      "type": "checkpoint"
+    },
+    {
+      "config": {
+        "condition": "score >= 85",
+        "format": "chat",
+        "input_of": "first",
+        "name": "distill",
+        "score_node": "grader",
+        "source_node": "student"
+      },
+      "group": "검증과 내보내기",
+      "id": "export",
+      "label": "학습 데이터 내보내기",
+      "position": {
+        "x": 960,
+        "y": 340
+      },
+      "type": "export"
+    }
+  ]
+}

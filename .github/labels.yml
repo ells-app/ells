@@ -1,0 +1,28 @@
+# The labels of this repository. GitHub does not read this file by itself: create them under Issues > Labels.
+- name: bug
+  color: d73a4a
+  description: Something does not work
+- name: enhancement
+  color: a2eeef
+  description: New feature or improvement
+- name: question
+  color: d876e3
+  description: A question
+- name: docs
+  color: 0075ca
+  description: Documents and the website
+- name: good first issue
+  color: 7057ff
+  description: Good for newcomers
+- name: help wanted
+  color: 008672
+  description: Extra attention is welcome
+- name: korean-ui
+  color: fbca04
+  description: Korean screen text
+- name: english-ui
+  color: fef2c0
+  description: English interface
+- name: windows-installer
+  color: 5319e7
+  description: Installing, updating, uninstalling

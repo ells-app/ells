@@ -1,0 +1,259 @@
+{
+  "name": "증류 루프와 병렬 채점판 (학생 1, 채점 2, 되돌림)",
+  "nodes": [
+    {
+      "config": {
+        "glob": "*.md",
+        "path": "data/datasets/papers",
+        "shuffle": false,
+        "source": "folder"
+      },
+      "group": "작성",
+      "id": "ds",
+      "label": "논문 데이터셋",
+      "type": "dataset",
+      "position": {
+        "x": 0,
+        "y": 200
+      }
+    },
+    {
+      "id": "student",
+      "type": "session",
+      "label": "학생",
+      "group": "작성",
+      "config": {
+        "runner": "ollama",
+        "model": "",
+        "role": "논문을 읽고 요약과 과학적 오류 분석을 쓴다. 피드백이 오면 고칠 점부터 반영해 다시 쓴다."
+      },
+      "position": {
+        "x": 240,
+        "y": 200
+      }
+    },
+    {
+      "id": "teacher",
+      "type": "session",
+      "label": "티처 채점",
+      "group": "채점",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "원문과 답안을 대조해 100점 만점으로 채점한다. 틀린 근거는 원문 문장을 인용해 적는다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 480,
+        "y": 200
+      }
+    },
+    {
+      "id": "rule",
+      "type": "session",
+      "label": "규칙 채점",
+      "group": "채점",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "요약에 연구 질문, 방법, 결과가 모두 있는지 검사해 100점 만점으로 점수를 매긴다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 240,
+        "y": 400
+      }
+    },
+    {
+      "id": "merge",
+      "type": "session",
+      "label": "채점 종합",
+      "group": "채점",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "두 채점 결과를 합쳐 최종 점수와 피드백을 낸다.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 200
+      }
+    },
+    {
+      "config": {
+        "message": "이 답을 학습 데이터로 써도 되는지 확인하고 승인하세요. 한 번 승인하면 이 실행의 나머지 항목은 자동으로 통과합니다.",
+        "once_per_run": true
+      },
+      "group": "검증",
+      "id": "approve",
+      "label": "사람 승인",
+      "type": "human",
+      "position": {
+        "x": 960,
+        "y": 200
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "label": "내보내기",
+      "group": "검증",
+      "config": {
+        "name": "distill",
+        "format": "chat",
+        "source_node": "student",
+        "input_of": "first",
+        "score_node": "merge",
+        "condition": "score >= 85"
+      },
+      "position": {
+        "x": 1200,
+        "y": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_ds_student",
+      "source": "ds",
+      "target": "student",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_ds_teacher",
+      "source": "ds",
+      "target": "teacher",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_ds_rule",
+      "source": "ds",
+      "target": "rule",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_student_teacher",
+      "source": "student",
+      "target": "teacher",
+      "type": "parallel",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_student_rule",
+      "source": "student",
+      "target": "rule",
+      "type": "parallel",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_teacher_merge",
+      "source": "teacher",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "teacher"
+      }
+    },
+    {
+      "id": "e_rule_merge",
+      "source": "rule",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "rule"
+      }
+    },
+    {
+      "id": "e_merge_student",
+      "source": "merge",
+      "target": "student",
+      "type": "loop",
+      "config": {
+        "as": "feedback",
+        "mode": "field",
+        "field": "feedback",
+        "condition": "score < 85",
+        "max_iterations": 5
+      }
+    },
+    {
+      "id": "e_merge_approve",
+      "source": "merge",
+      "target": "approve",
+      "type": "handoff",
+      "config": {
+        "as": "grade",
+        "condition": "score >= 85",
+        "required": true
+      }
+    },
+    {
+      "id": "e_approve_export",
+      "source": "approve",
+      "target": "export",
+      "type": "handoff",
+      "config": {
+        "as": "approved"
+      }
+    }
+  ]
+}
