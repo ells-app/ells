@@ -2,6 +2,8 @@
 import { count, plural } from "../lib/plural";
 import type { Copy } from "./types";
 
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 export const en = {
   locale: "en-US",
   language: {
@@ -465,16 +467,21 @@ export const en = {
   map: {
     conditionText: "on pass",
     conditionText2: "on fail",
-    conditionText3: "below",
+    conditionText3: "under",
     conditionText4: "or less",
-    conditionText5: "above",
+    conditionText5: "over",
     conditionText6: "or more",
     conditionText7: "score",
-    conditionText8: (a: unknown, b: unknown) => (String(b).startsWith("or ") ? `If ${a} points ${b}` : `If ${b} ${a} points`),
-    conditionText9: (a: unknown, b: unknown, c: unknown) => `If ${a} ${b} ${c}`,
+    conditionText8: (a: unknown, b: unknown) => (String(b).startsWith("or ") ? `${a} ${b}` : capital(`${b} ${a}`)),
+    conditionText9: (a: unknown, b: unknown, c: unknown) => (String(c).startsWith("or ") ? `${a} ${b} ${c}` : `${a} ${c} ${b}`),
     badgeText: (a: unknown) => `up to ${a}×`,
     badgeText2: "no limit",
-    badgeText3: (a: unknown) => `${a} repeat`,
+    badgeText3: (a: unknown) => (String(a).startsWith("up to") ? `Repeat ${a}` : `Repeat, ${a}`),
+    conditionLabel: (a: unknown) => capital(String(a).replace(/^on /, "On ")),
+    loopLabel: (a: unknown, b: unknown, c: unknown) => {
+      const back = b ? `back with ${b}` : "back";
+      return a ? `${capital(String(a).replace(/^on /, "On "))}: ${back}, ${c}` : `${capital(back)}, ${c}`;
+    },
     labelSize: "(unnamed)",
   },
   mapHelp: {
@@ -1250,9 +1257,10 @@ export const en = {
     schemaEditor7: "JSON Schema subset: object, array, string, number, integer, boolean, enum (can be nested)",
   },
   sentence: {
-    whenText: (a: unknown) => `${a},`, // the condition already starts with "If"
+    whenText: (a: unknown) => `If the score is ${String(a).toLowerCase()},`, // a is "Under 85" or "85 or more"
     whenText2: "When it passes,",
     whenText3: "When it does not pass,",
+    whenOther: (a: unknown) => `When ${a},`,
     edgeSentence: "the file path",
     edgeSentence2: (a: unknown) => `the result of ${a}`,
     edgeSentence3: "the result",

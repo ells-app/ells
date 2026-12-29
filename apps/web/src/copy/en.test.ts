@@ -48,6 +48,20 @@ describe("the English copy", () => {
     expect(found.map(([path]) => path)).toEqual([]);
   });
 
+  it("words the labels of condition lines", () => {
+    const { map, sentence } = en;
+    const under = map.conditionText8("85", map.conditionText3);
+    expect(under).toBe("Under 85");
+    expect(map.conditionText8("85", map.conditionText6)).toBe("85 or more");
+    expect(map.conditionText9("f1", "0.01", map.conditionText5)).toBe("f1 over 0.01");
+    expect(map.loopLabel(under, "feedback", map.badgeText(3))).toBe("Under 85: back with feedback, up to 3×");
+    expect(map.loopLabel(map.conditionText2, "", map.badgeText2)).toBe("On fail: back, no limit");
+    expect(map.loopLabel("", "feedback", map.badgeText(3))).toBe("Back with feedback, up to 3×");
+    expect(map.badgeText3(map.badgeText(3))).toBe("Repeat up to 3×");
+    expect(map.badgeText3(map.badgeText2)).toBe("Repeat, no limit");
+    expect(sentence.whenText(under)).toBe("If the score is under 85,");
+  });
+
   it("counts one and many", () => {
     expect(en.records.deleteTitle(1)).toBe("Delete this record?");
     expect(en.records.deleteTitle(2)).toBe("Delete 2 records?");

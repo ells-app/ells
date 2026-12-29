@@ -13,7 +13,7 @@ export function whenText(condition: string): string {
   if (/^score\s*[<>]=?\s*-?\d+(\.\d+)?$/.test(condition.trim())) return tx.sentence.whenText(conditionText(condition));
   if (/^ok\s*==\s*true$/.test(condition.trim())) return tx.sentence.whenText2;
   if (/^ok\s*==\s*false$/.test(condition.trim())) return tx.sentence.whenText3;
-  return conditionText(condition);
+  return tx.sentence.whenOther(conditionText(condition));
 }
 
 export function edgeSentence(edge: Edge, sourceName: string, targetName: string): string {

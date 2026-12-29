@@ -58,12 +58,12 @@ export function conditionText(condition: string): string {
 export function badgeText(edge: MapEdge): string {
   const config = edge.data?.config ?? {};
   const condition = typeof config.condition === "string" ? conditionText(config.condition) : "";
-  if (edge.data?.kind !== "loop") return condition;
+  if (edge.data?.kind !== "loop") return condition ? tx.map.conditionLabel(condition) : "";
   const name = String((config.mode === "field" ? config.field : config.as) ?? "").trim();
   const carried = name ? portName(name) : "";
   const max = typeof config.max_iterations === "number" ? tx.map.badgeText(config.max_iterations) : tx.map.badgeText2;
-  if (!condition) return carried ? `${carried}, ${max}` : tx.map.badgeText3(max);
-  return `${condition}${carried ? ` ${carried}` : ""}, ${max}`;
+  if (!condition && !carried) return tx.map.badgeText3(max);
+  return tx.map.loopLabel(condition, carried, max);
 }
 
 /** Rough text width: enough to keep labels and lines apart without measuring the DOM. */

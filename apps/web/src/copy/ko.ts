@@ -511,6 +511,8 @@ export const ko = {
     badgeText: (a: unknown) => `최대 ${a}회`,
     badgeText2: "횟수 제한 없음",
     badgeText3: (a: unknown) => `${a} 반복`,
+    conditionLabel: (a: unknown) => `${a}`,
+    loopLabel: (a: unknown, b: unknown, c: unknown) => (a ? `${a}${b ? ` ${b}` : ""}, ${c}` : `${b}, ${c}`),
     labelSize: "(이름 없음)",
   },
   // components/MapHelp.tsx
@@ -1318,6 +1320,7 @@ export const ko = {
     whenText: (a: unknown) => `점수 ${a}`,
     whenText2: "통과하면",
     whenText3: "통과하지 못하면",
+    whenOther: (a: unknown) => `${a}`,
     edgeSentence: "파일 경로",
     edgeSentence2: (a: unknown) => `${a}의 결과`,
     edgeSentence3: "결과",
