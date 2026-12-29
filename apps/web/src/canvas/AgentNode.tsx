@@ -18,12 +18,12 @@ import { connectError } from "@/lib/connect";
 import { useRunStore } from "@/store/runStore";
 import { Station, stationState } from "./Station";
 import { useQuiet } from "@/components/useQuiet";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type StationNodeData = AgentNodeData & { view: StationView };
 
 /** What the card says while its station is working. */
-const runningText = (kind: string, iteration: number) => (kind === "session" ? ko.agentNode.runningText(iteration + 1) : ko.agentNode.runningText2);
+const runningText = (kind: string, iteration: number) => (kind === "session" ? tx.agentNode.runningText(iteration + 1) : tx.agentNode.runningText2);
 
 // Memoised: React Flow re-renders every node on any graph change otherwise.
 // One component for every engine node type; it switches on data.kind.
@@ -52,8 +52,8 @@ function AgentNodeView({ id, data, selected, isConnectable }: NodeProps<Node<Sta
   const progress = status === "running" && runNode?.note && STAGE_KINDS.includes(data.kind) ? runNode.note : null;
 
   const warning = issue && (
-    <span className="chip node-detail border border-ink font-bold text-ink" data-testid={`warn-${id}`} title={issue === "error" ? ko.agentNode.agentNodeViewTitle : ko.agentNode.agentNodeViewTitle2}>
-      △ {needs(data.kind, data.config) ?? (issue === "error" ? ko.agentNode.agentNodeView : ko.agentNode.agentNodeView2)}
+    <span className="chip node-detail border border-ink font-bold text-ink" data-testid={`warn-${id}`} title={issue === "error" ? tx.agentNode.agentNodeViewTitle : tx.agentNode.agentNodeViewTitle2}>
+      △ {needs(data.kind, data.config) ?? (issue === "error" ? tx.agentNode.agentNodeView : tx.agentNode.agentNodeView2)}
     </span>
   );
 
@@ -93,7 +93,7 @@ function AgentNodeView({ id, data, selected, isConnectable }: NodeProps<Node<Sta
         mark={
           <>
             {data.removable && (
-              <span className="ml-1 rounded-full border border-line px-1.5 text-xs font-normal text-dim" title={ko.agentNode.agentNodeViewTitle3} data-testid={`removable-${id}`}>{ko.agentNode.agentNodeViewMark}</span>
+              <span className="ml-1 rounded-full border border-line px-1.5 text-xs font-normal text-dim" title={tx.agentNode.agentNodeViewTitle3} data-testid={`removable-${id}`}>{tx.agentNode.agentNodeViewMark}</span>
             )}
           </>
         }
@@ -116,7 +116,7 @@ function AgentNodeView({ id, data, selected, isConnectable }: NodeProps<Node<Sta
               <>
                 {STATUS_LABEL[status]}
                 {attempt && `, ${attempt}`}
-                {runNode?.sizeMb ? <span data-testid={`node-size-${id}`} title={ko.agentNode.agentNodeViewTitle4}>, {fmtMb(runNode.sizeMb)}</span> : null}
+                {runNode?.sizeMb ? <span data-testid={`node-size-${id}`} title={tx.agentNode.agentNodeViewTitle4}>, {fmtMb(runNode.sizeMb)}</span> : null}
               </>
             )}
           </div>

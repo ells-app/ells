@@ -13,16 +13,21 @@ import { useViewStore } from "@/store/viewStore";
 import { NeedsAi, useHelperAi } from "./NeedsAi";
 import { useStartScreen } from "./useStartScreen";
 import { LinePicture } from "./LinePicture";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
+import { runHref } from "@/lib/routes";
+import { useRouter } from "next/navigation";
 
 /** Whatever was last looked at, a new graph opens to be edited. */
+/** Stations that run other programs: a team with one cannot be tried in practice mode (the engine refuses too). */
+const STAGE_TYPES = ["train", "register", "eval", "promote", "scicheck"];
+
 const editView = () => useViewStore.getState().set({ view: "free" });
 
 /** Says when an example or draft was moved off Claude onto what is connected. */
 function openAdapted(graph: Parameters<typeof adaptModels>[0], load: (g: typeof graph) => void) {
   const { graph: fitted, swapped } = adaptModels(graph, useRunStore.getState().runners);
   load(fitted);
-  if (swapped) useViewStore.getState().say(ko.ai.swapped[swapped]);
+  if (swapped) useViewStore.getState().say(tx.ai.swapped[swapped]);
 }
 
 /** A sentence -> a new graph, through the same call as "말로 고치기" (the helper AI). */
@@ -40,9 +45,9 @@ function Draft({ helper }: { helper: Helper }) {
       const students = (await api.ollamaModels().catch(() => null))?.models ?? [];
       const preview = await api.proposeEdit({
         instruction: draftInstruction(sentence.trim(), students),
-        graph: { name: ko.startScreen.draftName, nodes: [], edges: [] },
+        graph: { name: tx.startScreen.draftName, nodes: [], edges: [] },
       });
-      if (!preview.ok || !preview.graph) throw new Error(preview.errors?.join(" ") || ko.startScreen.draft);
+      if (!preview.ok || !preview.graph) throw new Error(preview.errors?.join(" ") || tx.startScreen.draft);
       const graph = withoutInventedPaths(installedStudents(withMemos(preview.graph), students), sentence);
       // The model does not know the canvas: lay the stations out before they are shown.
       const flow = apiToFlow(graph);
@@ -61,7 +66,7 @@ function Draft({ helper }: { helper: Helper }) {
 
   return (
     <div className="w-full">
-      <label htmlFor="draft-sentence" className="mb-2 block text-base font-black">{ko.startScreen.draft2}</label>
+      <label htmlFor="draft-sentence" className="mb-2 block text-base font-black">{tx.startScreen.draft2}</label>
       <textarea id="draft-sentence" rows={3} maxLength={MAX_SENTENCE} className="field !bg-surface border border-line text-base" data-testid="draft-sentence"
         value={sentence} onChange={(e) => setSentence(e.target.value)} />
       <div className="mt-2 flex flex-col items-start gap-1.5">
@@ -73,9 +78,9 @@ function Draft({ helper }: { helper: Helper }) {
       </div>
       <div className="mt-2.5 flex items-center gap-3">
         <button type="button" className="btn-secondary" data-testid="draft-make" disabled={busy || !sentence.trim()} onClick={() => void make()}>
-          {busy ? ko.startScreen.draft3 : ko.startScreen.draft4}
+          {busy ? tx.startScreen.draft3 : tx.startScreen.draft4}
         </button>
-        {busy && <span className="text-[13px] text-dim">{ko.startScreen.draft5(helperName(helper))}</span>}
+        {busy && <span className="text-[13px] text-dim">{tx.startScreen.draft5(helperName(helper))}</span>}
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-alert" data-testid="draft-error">{error}</p>}
     </div>
@@ -101,12 +106,12 @@ function BlankCard({ onOpen }: { onOpen: () => void }) {
       <span aria-hidden="true" data-testid="start-blank-dots"
         className="absolute inset-y-0 right-0 -z-10 w-1/2 bg-[radial-gradient(circle,var(--color-grid)_1.3px,transparent_1.3px)] bg-[length:24px_24px] [mask-image:linear-gradient(to_right,transparent,black)]" />
       <div>
-        <p className="text-[15px] font-black">{ko.startScreen.blankTitle}</p>
-        <p className="text-[13px] leading-relaxed text-dim">{ko.startScreen.blankWhat}</p>
+        <p className="text-[15px] font-black">{tx.startScreen.blankTitle}</p>
+        <p className="text-[13px] leading-relaxed text-dim">{tx.startScreen.blankWhat}</p>
       </div>
       <BlankDrawing />
       {/* The ::after covers the card, so a click anywhere on it is a click on this button. */}
-      <button type="button" className="btn-primary ml-auto shrink-0 after:absolute after:inset-0" data-testid="start-blank" onClick={onOpen}>{ko.startScreen.blankOpen}</button>
+      <button type="button" className="btn-primary ml-auto shrink-0 after:absolute after:inset-0" data-testid="start-blank" onClick={onOpen}>{tx.startScreen.blankOpen}</button>
     </div>
   );
 }
@@ -119,7 +124,9 @@ export function StartScreen() {
   const tutorial = useTutorialStore((s) => s.start);
   const helper = useHelperAi();
   const [templates, setTemplates] = useState<TemplateInfo[]>([]);
-  const [tab, setTab] = useState<Tab>("training");
+  const [tab, setTab] = useState<Tab>("writing");
+  const [trying, setTrying] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     api.templates().then(setTemplates).catch(() => setTemplates([]));
   }, []);
@@ -130,14 +137,22 @@ export function StartScreen() {
       <div key={e.id} className="card flex flex-col gap-2 p-4" data-testid={`start-example-${e.id}`}>
         <p className="text-[15px] font-black">{e.name ?? template?.name}</p>
         <p className="text-[13px] leading-relaxed text-dim">{e.what}</p>
-        {e.leaves ? <p className="text-[13px] font-bold">{ko.startScreen.leaves(e.leaves)}</p> : e.leaves === undefined && <p className="text-[13px] font-bold">{ko.team.examples.leaves}</p>}
+        {e.leaves ? <p className="text-[13px] font-bold">{tx.startScreen.leaves(e.leaves)}</p> : e.leaves === undefined && <p className="text-[13px] font-bold">{tx.team.examples.leaves}</p>}
         {template && <LinePicture graph={template.graph} />}
         <button type="button" className="btn-secondary mt-auto self-start" disabled={!template} data-testid={`start-with-${e.id}`}
-          onClick={() => { editView(); if (template) openAdapted(template.graph, loadGraph); }}>{ko.startScreen.startScreen}</button>
+          onClick={() => { editView(); if (template) openAdapted(template.graph, loadGraph); }}>{tx.startScreen.startScreen}</button>
+        {template && !(template.graph.nodes ?? []).some((n) => STAGE_TYPES.includes(n.type ?? "session")) && (
+          <button type="button" className="self-start text-[13px] font-medium underline" disabled={trying} data-testid={`practise-${e.id}`}
+            onClick={() => practise(e.id)}>{tx.startScreen.practise}</button>
+        )}
       </div>
     );
   };
   const mine = projectExamples(templates);
+  function practise(id: string) {
+    setTrying(true);
+    api.practise(id).then((run) => router.push(runHref(run.id)), (e: unknown) => { setTrying(false); useViewStore.getState().say(e instanceof Error ? e.message : String(e)); });
+  }
   return (
     <div className="absolute inset-0 z-10 overflow-y-auto bg-bg p-6" data-testid="start-screen">
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
@@ -147,7 +162,7 @@ export function StartScreen() {
           {TABS.map((k) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`tab-${k}`} onClick={() => setTab(k)}
               className={`rounded-full border px-3 py-1 text-[13px] ${tab === k ? "border-ink font-bold text-ink" : "border-line text-dim hover:text-ink"}`}>
-              {ko.team.tabs[k]}
+              {tx.team.tabs[k]}
             </button>
           ))}
         </div>
@@ -156,12 +171,12 @@ export function StartScreen() {
         </div>
         {tab === "training" && mine.length > 0 && (
           <section className="flex flex-col gap-2" data-testid="my-project">
-            <h2 className="panel-title">{ko.startScreen.myProject}</h2>
+            <h2 className="panel-title">{tx.startScreen.myProject}</h2>
             <div className="grid grid-cols-2 gap-3">{mine.map(card)}</div>
           </section>
         )}
         <div className="flex justify-center gap-5 text-[13px] text-dim">
-          <button type="button" className="underline hover:text-ink" data-testid="start-tutorial" onClick={tutorial}>{ko.startScreen.startScreen2}</button>
+          <button type="button" className="underline hover:text-ink" data-testid="start-tutorial" onClick={tutorial}>{tx.startScreen.startScreen2}</button>
         </div>
       </div>
     </div>

@@ -1,0 +1,145 @@
+{
+  "name": "Workbook maker team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Put in unit text",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "writer",
+      "type": "session",
+      "label": "Write question",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the unit text and make five questions with answers and explanations. If a 'what to fix' note comes in, fix those questions and write all five again."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "other_solver",
+      "type": "session",
+      "label": "Another AI solves",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "Solve the questions yourself without looking at the answers and explanations of the set. Write your answer to each, and say if a question can be read two ways."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "check",
+      "type": "session",
+      "label": "Check the questions",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Compare the set's answers with the other AI's and find wrong or unclear questions. If all are fine, set ok to true.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "problems": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "problems"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Output",
+      "config": {
+        "title": "Question set"
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_writer",
+      "source": "input",
+      "target": "writer",
+      "type": "handoff",
+      "config": {
+        "as": "unit text"
+      }
+    },
+    {
+      "id": "e_writer_other_solver",
+      "source": "writer",
+      "target": "other_solver",
+      "type": "handoff",
+      "config": {
+        "as": "Question set"
+      }
+    },
+    {
+      "id": "e_writer_check",
+      "source": "writer",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "Question set"
+      }
+    },
+    {
+      "id": "e_other_solver_check",
+      "source": "other_solver",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "another AI's answers"
+      }
+    },
+    {
+      "id": "e_check_writer",
+      "source": "check",
+      "target": "writer",
+      "type": "loop",
+      "config": {
+        "as": "what to fix",
+        "condition": "ok == false",
+        "max_iterations": 2,
+        "mode": "field",
+        "field": "problems"
+      }
+    },
+    {
+      "id": "e_writer_output",
+      "source": "writer",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "edges": [
+    {
+      "config": {
+        "as": "plan",
+        "mode": "full"
+      },
+      "id": "e_plan_code",
+      "source": "planner",
+      "target": "coder",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "code",
+        "mode": "full"
+      },
+      "id": "e_code_review",
+      "source": "coder",
+      "target": "reviewer",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "feedback",
+        "condition": "approved == false",
+        "field": "feedback",
+        "max_iterations": 3,
+        "mode": "field"
+      },
+      "id": "e_review_code_loop",
+      "source": "reviewer",
+      "target": "coder",
+      "type": "loop"
+    }
+  ],
+  "name": "Coding team (planner, coder, reviewer)",
+  "nodes": [
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "Request: (write what you want made here)",
+        "model": "sonnet",
+        "output_format": "text",
+        "role": "Read the request and write a step-by-step implementation plan. Include the file layout and how to check it.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "Planning",
+      "id": "planner",
+      "label": "Planning",
+      "position": {
+        "x": 80,
+        "y": 160
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [
+          "Read",
+          "Write",
+          "Edit"
+        ],
+        "input_template": "{{inputs.plan}}\n\nReviewer feedback (apply it if there is any):\n{{inputs.feedback}}",
+        "model": "sonnet",
+        "output_format": "text",
+        "role": "Write the code as planned. If there is feedback, fix only what it points out.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "Building",
+      "id": "coder",
+      "label": "Coder",
+      "position": {
+        "x": 420,
+        "y": 160
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [
+          "Read"
+        ],
+        "input_template": "{{inputs.code}}",
+        "model": "sonnet",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "approved": {
+              "type": "boolean"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "approved",
+            "feedback"
+          ],
+          "type": "object"
+        },
+        "role": "Review the code against the plan. If it passes, set approved=true; otherwise set false and write what to fix in feedback.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "Review",
+      "id": "reviewer",
+      "label": "Reviewer",
+      "position": {
+        "x": 760,
+        "y": 160
+      },
+      "type": "session"
+    }
+  ]
+}

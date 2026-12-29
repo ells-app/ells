@@ -97,7 +97,8 @@ The installer and its `SHA256SUMS.txt` are written to `apps/desktop/build/releas
 ## Rules for changes
 
 - Code, comments, commit messages and documents are in English. Korean versions of documents are `*.ko.md` and follow [docs/STYLE_DOCS_KO.md](docs/STYLE_DOCS_KO.md).
-- Screen text is Korean, lives only in `apps/web/src/copy/ko.ts` and follows [docs/design/COPY_KO.md](docs/design/COPY_KO.md). If you do not write Korean, say so in the pull request and write the text you mean in English.
+- Screen text comes in Korean and English. It lives only in `apps/web/src/copy/ko.ts` and `en.ts` (same keys) and follows [docs/design/COPY_KO.md](docs/design/COPY_KO.md) and [docs/design/COPY_EN.md](docs/design/COPY_EN.md). If you do not write Korean, say so in the pull request and write the Korean entry in English.
+- `node scripts/english-check/screens.mjs` walks the screens in English and fails on any Korean left (see the top of the file).
 - UI changes follow [docs/design/DESIGN_SYSTEM.md](docs/design/DESIGN_SYSTEM.md).
 - The graph schema is defined in `apps/engine/agentloom/graph/schema.py`. After changing it, run `npm run gen:types`.
 - Every model call is recorded (prompt, raw response, tokens, cost).

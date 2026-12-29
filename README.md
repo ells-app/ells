@@ -25,7 +25,7 @@
   <img src="docs/images/demo.gif" alt="A team running: the stations light up in turn, a low score sends the work back to the critique, and the finished document appears" width="840">
 </p>
 
-<p align="center"><em>Made-up data and simulated AI replies. <strong>The app's screens are currently Korean only; an English interface is in preparation.</strong></em></p>
+<p align="center"><em>Made-up data and simulated AI replies. The pictures show the Korean interface; <strong>the app also comes in English from version 0.2.0.</strong></em></p>
 
 Using several AIs together usually means copying and pasting between windows, over and over. ells lets you give each AI a station, connect the stations with lines, and have them work in order.
 
@@ -46,7 +46,7 @@ Using several AIs together usually means copying and pasting between windows, ov
 | --- | --- |
 | Windows 10 and 11 | ✅ |
 | Korean interface | ✅ |
-| English interface | ⏳ in preparation |
+| English interface | ✅ from version 0.2.0 (0.1.0 is Korean only) |
 | macOS and Linux | ⏳ not available yet |
 | Training features | ✅ needs a separate training environment (Python, GPU and training scripts are not included) |
 
@@ -54,7 +54,7 @@ Using several AIs together usually means copying and pasting between windows, ov
 
 | File | Size | Where |
 | --- | --- | --- |
-| `ells-setup-0.1.0.exe` | about 88 MB | [latest release](https://github.com/ells-app/ells/releases/latest) |
+| `ells-setup-0.2.0.exe` | about 88 MB | [latest release](https://github.com/ells-app/ells/releases/latest) |
 
 Run it. It installs for your account only and needs no administrator rights. Start **ells** from the desktop or the Start menu.
 
@@ -78,14 +78,14 @@ If your browser blocks the download, choose **Keep** in the download list.
 Compare its SHA256 with `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\ells-setup-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\ells-setup-0.2.0.exe -Algorithm SHA256
 ```
 
 You can also scan it at [VirusTotal](https://www.virustotal.com/), or follow the scan link in the release notes.
 
 ## First steps
 
-The names in bold are what you see in the Korean interface. On first launch a tutorial (**튜토리얼**) is offered; it calls no AI. Connect the AI you want on the connections screen (**연결**), then:
+ells starts in Korean on a Korean Windows and in English on any other; you can change it in the settings. On first launch a tutorial is offered; it calls no AI. Connect the AI you want on the **Connections** screen, then:
 
 **1. Place stations.** Add one station for each job, and say which AI does what.
 
@@ -103,12 +103,12 @@ The names in bold are what you see in the Korean interface. On first launch a tu
 
 | Line | Team | What it does | Stations |
 | --- | --- | --- | --- |
-| 🟢 | Paper summary (논문 요약 팀) | Pulls out the key points and explains them simply | 5 |
-| 🟠 | Research report review (탐구 보고서 검토 팀) | Checks logic, experiment design and wording separately | 6 |
-| 🔵 | Writing polish (글 다듬기 팀) | Critiques and rewrites, and tries again on a low score | 5 |
-| 🟢 | Meeting notes (회의록 정리 팀) | Turns notes into decisions and to-dos | 3 |
-| 🟠 | Workbook maker (문제집 만들기 팀) | Writes questions and has another AI solve them | 5 |
-| 🔵 | Code review (코드 리뷰 팀) | Looks for bugs and hard-to-read code | 5 |
+| 🟢 | Paper summary | Pulls out the key points and explains them simply | 5 |
+| 🟠 | Research report review | Checks logic, experiment design and wording separately | 6 |
+| 🔵 | Writing polish | Critiques and rewrites, and tries again on a low score | 5 |
+| 🟢 | Meeting notes | Turns notes into decisions and to-dos | 3 |
+| 🟠 | Workbook maker | Writes questions and has another AI solve them | 5 |
+| 🔵 | Code review | Looks for bugs and hard-to-read code | 5 |
 
 There are also templates for distillation loops, where a large model teaches a small one and the passing answers are collected as training data.
 

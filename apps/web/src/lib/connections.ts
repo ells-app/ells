@@ -1,7 +1,7 @@
 /** What a connection card says, worked out from the engine's answer. Pure: no React, no network. */
 import type { Connection } from "./convert";
 import { fmtMb } from "./format";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const CONNECTION_IDS = ["claude_code", "codex", "gemini_cli", "api_keys", "ollama", "training", "project", "gpu"] as const;
 export type ConnectionId = (typeof CONNECTION_IDS)[number];
@@ -24,15 +24,15 @@ export function helperFor(wanted: string | null): HelperId | null {
 }
 
 export function statusLabel(id: ConnectionId, c: Connection | undefined): string {
-  if (!c) return ko.connections.checking;
-  if (id === "gpu") return ko.connections.infoOnly;
-  if (c.status === "missing" && id === "project") return ko.connections.noFolder;
-  if (c.status === "missing" && id === "training") return ko.connections.noTraining;
-  return ko.connections.status[c.status];
+  if (!c) return tx.connections.checking;
+  if (id === "gpu") return tx.connections.infoOnly;
+  if (c.status === "missing" && id === "project") return tx.connections.noFolder;
+  if (c.status === "missing" && id === "training") return tx.connections.noTraining;
+  return tx.connections.status[c.status];
 }
 
 export function detailLine(id: ConnectionId, c: Connection): string {
-  const t = ko.connections;
+  const t = tx.connections;
   const parts: string[] = [];
   if (isCli(id)) {
     if (c.version) parts.push(t.version(c.version));

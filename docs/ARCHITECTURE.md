@@ -155,6 +155,13 @@ class Runner(Protocol):
 
 Long outputs and files live under `data/runs/<run_id>/`; the database keeps only paths. The work folder is `data/runs/<run_id>/shared/`.
 
+### Changing the tables (every update follows this)
+People install a new version over the old one and keep their data, so a new version must open any older database.
+1. Only add: a new table, or a new column that is nullable or has a `server_default`. `storage/db.py` adds them on start (`create_all`, then `add_missing_columns`).
+2. Never rename, delete or change the meaning of a column or table. Add a new one and keep reading the old.
+3. A change that needs rows rewritten gets its own step in `make_engine` that runs once, copies `agentloom.db` into the backups folder first, and has a test that starts from a database of the older shape.
+4. `tests/test_upgrade.py` covers rule 1. The same goes for `settings.json` and exported graph files: a missing key takes its default.
+
 ## 6. REST API (summary; served under `/api`)
 - `GET/POST /graphs`, `GET/PUT /graphs/{id}` (PUT makes a new version), `GET /graphs/{id}/versions`
 - `POST /graphs/{id}/validate`
@@ -372,3 +379,6 @@ The first UI mockup: three columns. Left a palette (session nodes: Claude, GPT, 
 | 2026-12-28 | Encoding / every child process gets `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8` (`runners/process.py` `utf8_env`; `-I` children get `-X utf8`) | On a Korean Windows a child read stdin as cp949 and garbled text. Tests had passed only because the shell set the variable |
 | 2026-12-28 | Phase 23b / public documents and code comments are in English; screen text and `COPY_KO.md` stay Korean. Public commits carry `Co-Authored-By: Claude <noreply@anthropic.com>` | Readers of the repository; honest about how it was made |
 | 2026-12-28 | Uninstaller / the wizard is moved to the monitor under the pointer, and Tauri's NSIS strings are copied into `windows/Korean.nsh` and `English.nsh` with one label changed | It opened on the primary monitor and was missed. Tauri can only replace a whole language file, so check these two against Tauri's after upgrading it |
+| 2026-12-30 | Phase 27 / the screen language is fixed when a page loads; changing it saves the setting and reloads the page | Words are read at module load in many places. A reload is instant and needs no restart |
+| 2026-12-30 | Phase 27 / the engine keeps its Korean sentences and the web words them in English from `<field>_msg`; templates, samples, prompts and exported files are picked by language in the engine | One catalog for screen messages; old records can be read in either language |
+| 2026-12-30 | Phase 27b / the only request the app makes by itself is the update check, and only on the button; tables change by adding only (section 5); the export build flattens Next's prefetch folders | Privacy, safe upgrades over an installed version, and 404s in the installed app on Windows builds |

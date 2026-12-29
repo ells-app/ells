@@ -25,7 +25,7 @@
   <img src="docs/images/demo.gif" alt="팀이 실행되는 화면: 정거장이 차례로 켜지고, 점수가 낮아 비평으로 되돌아간 뒤, 결과 문서가 나옵니다" width="840">
 </p>
 
-<p align="center"><em>가짜 데이터와 흉내 낸 AI 응답으로 찍었습니다. <strong>현재 앱 화면은 한국어만 지원하며 영어 화면은 준비 중입니다.</strong></em></p>
+<p align="center"><em>가짜 데이터와 흉내 낸 AI 응답으로 찍었습니다. <strong>0.2.0 버전부터 영어 화면도 지원합니다.</strong></em></p>
 
 여러 AI를 같이 쓰려면 보통 창 사이에서 복사와 붙여넣기를 반복합니다. ells는 AI마다 정거장을 놓고 선으로 이어 순서대로 일하게 합니다.
 
@@ -46,7 +46,7 @@
 | --- | --- |
 | Windows 10, 11 | ✅ |
 | 한국어 화면 | ✅ |
-| 영어 화면 | ⏳ 준비 중 |
+| 영어 화면 | ✅ 0.2.0 버전부터 (0.1.0은 한국어만) |
 | macOS, Linux | ⏳ 아직 지원하지 않음 |
 | 학습 기능 | ✅ 별도의 학습 환경 필요(학습용 파이썬, GPU, 학습 스크립트는 들어 있지 않음) |
 
@@ -54,7 +54,7 @@
 
 | 파일 | 크기 | 받는 곳 |
 | --- | --- | --- |
-| `ells-setup-0.1.0.exe` | 약 88 MB | [최신 릴리스](https://github.com/ells-app/ells/releases/latest) |
+| `ells-setup-0.2.0.exe` | 약 88 MB | [최신 릴리스](https://github.com/ells-app/ells/releases/latest) |
 
 파일을 실행합니다. 내 계정에만 설치되며 관리자 권한은 필요 없습니다. 바탕 화면이나 시작 메뉴에서 **ells**를 엽니다.
 
@@ -78,7 +78,7 @@ ells는 개인이 만든 무료 오픈소스라서 유료 코드 서명 인증�
 아래 값이 릴리스 페이지의 `SHA256SUMS.txt`와 같은지 확인합니다.
 
 ```powershell
-Get-FileHash .\ells-setup-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\ells-setup-0.2.0.exe -Algorithm SHA256
 ```
 
 [VirusTotal](https://www.virustotal.com/)에서 검사하거나, 릴리스 설명의 검사 결과 링크를 볼 수도 있습니다.

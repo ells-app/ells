@@ -4,7 +4,7 @@ import { doneCount, isResumable, isTerminal, quotaBadge, RUN_STATUS_LABEL } from
 import { useGraphStore } from "@/store/graphStore";
 import { useRunStore } from "@/store/runStore";
 import { useStartScreen } from "./useStartScreen";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Top-bar run state: "실행 중 · 노드 3/5", or how the last run ended. */
 export function RunBadge() {
@@ -14,13 +14,13 @@ export function RunBadge() {
   const setApprovalHidden = useRunStore((s) => s.setApprovalHidden);
   if (!run) return notice ? <span className="whitespace-nowrap text-xs text-dim">{notice}</span> : null;
   const done = doneCount(run);
-  const items = run.itemCount > 0 ? ko.runControls.runBadge(run.itemPos || 1, run.itemCount) : "";
+  const items = run.itemCount > 0 ? tx.runControls.runBadge(run.itemPos || 1, run.itemCount) : "";
   const text =
     run.status === "running"
-      ? ko.runControls.runBadge2(items, Math.min(done + 1, Math.max(run.total, 1)), run.total || "?")
+      ? tx.runControls.runBadge2(items, Math.min(done + 1, Math.max(run.total, 1)), run.total || "?")
       : run.status === "waiting_quota"
-        ? ko.runControls.runBadge3(quotaBadge(run), items, done, run.total || "?")
-        : ko.runControls.runBadge3(RUN_STATUS_LABEL[run.status], items, done, run.total || "?");
+        ? tx.runControls.runBadge3(quotaBadge(run), items, done, run.total || "?")
+        : tx.runControls.runBadge3(RUN_STATUS_LABEL[run.status], items, done, run.total || "?");
   const tone =
     run.status === "running"
       ? "text-ink"
@@ -39,7 +39,7 @@ export function RunBadge() {
       </span>
       {run.pending && approvalHidden && (
         <button type="button" onClick={() => setApprovalHidden(false)} data-testid="open-approval"
-          className="whitespace-nowrap rounded-field border border-line-2 px-2.5 py-0.5 text-xs text-ink hover:bg-tint-out hover:text-on-tint-out">{ko.runControls.runBadge4}</button>
+          className="whitespace-nowrap rounded-field border border-line-2 px-2.5 py-0.5 text-xs text-ink hover:bg-tint-out hover:text-on-tint-out">{tx.runControls.runBadge4}</button>
       )}
       {notice && <span className="whitespace-nowrap text-xs text-dim">{notice}</span>}
     </span>
@@ -68,18 +68,18 @@ export function RunButton() {
           type="button"
           onClick={() => void checkpoint()}
           data-testid="checkpoint"
-          title={ko.runControls.runButtonTitle}
+          title={tx.runControls.runButtonTitle}
           className="btn-quiet"
-        >{ko.runControls.runButton}</button>
+        >{tx.runControls.runButton}</button>
       )}
       {running && (
         <>
-          <button type="button" onClick={() => void pause()} data-testid="pause-run" className="btn-secondary">{ko.runControls.runButton2}</button>
-          <button type="button" onClick={() => void cancel()} data-testid="cancel-run" className="btn-secondary">{ko.runControls.runButton3}</button>
+          <button type="button" onClick={() => void pause()} data-testid="pause-run" className="btn-secondary">{tx.runControls.runButton2}</button>
+          <button type="button" onClick={() => void cancel()} data-testid="cancel-run" className="btn-secondary">{tx.runControls.runButton3}</button>
         </>
       )}
       {resumable && (
-        <button type="button" onClick={() => void resume()} data-testid="resume-run" className="btn-secondary">{ko.runControls.runButton4}</button>
+        <button type="button" onClick={() => void resume()} data-testid="resume-run" className="btn-secondary">{tx.runControls.runButton4}</button>
       )}
       {!running && (
         <button
@@ -87,10 +87,10 @@ export function RunButton() {
           onClick={() => void start()}
           disabled={!ready || starting}
           data-testid="run"
-          title={ko.runControls.runButtonTitle2}
+          title={tx.runControls.runButtonTitle2}
           className={startScreen ? "btn-secondary" : "btn-primary"}
         >
-          {starting ? ko.runControls.runButton5 : resumable ? ko.runControls.runButton6 : ko.runControls.runButton7}
+          {starting ? tx.runControls.runButton5 : resumable ? tx.runControls.runButton6 : tx.runControls.runButton7}
         </button>
       )}
     </>

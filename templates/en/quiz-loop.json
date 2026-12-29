@@ -1,0 +1,167 @@
+{
+  "name": "Question, solve, grade",
+  "nodes": [
+    {
+      "id": "quizzer",
+      "type": "session",
+      "label": "Write question",
+      "group": "Write question",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the science paragraph, make one question that a solver is likely to get wrong, and write the correct answer.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "answer": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question",
+            "answer"
+          ]
+        }
+      },
+      "ui": {
+        "memo": "Grading needs a question and its answer"
+      }
+    },
+    {
+      "id": "solver",
+      "type": "session",
+      "label": "Solve",
+      "group": "Solve",
+      "position": {
+        "x": 240,
+        "y": 0
+      },
+      "config": {
+        "runner": "ollama",
+        "model": "",
+        "role": "Read the question and write your answer and working: {question}"
+      },
+      "ui": {
+        "memo": "See where the model on your PC goes wrong"
+      }
+    },
+    {
+      "id": "grader",
+      "type": "session",
+      "label": "Grading",
+      "group": "Grading",
+      "position": {
+        "x": 480,
+        "y": 0
+      },
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Compare with the correct answer {key}, score the answer out of 100 and write what to fix.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "ui": {
+        "memo": "Points at the mistake and has it solved again"
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "label": "Collect the wrong ones",
+      "group": "Collecting",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "config": {
+        "name": "wrong-answers",
+        "format": "chat",
+        "source_node": "solver",
+        "input_of": "first",
+        "score_node": "grader",
+        "condition": "score < 85"
+      },
+      "ui": {
+        "memo": "Keeps the missed questions as training data"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_q_s",
+      "source": "quizzer",
+      "target": "solver",
+      "type": "handoff",
+      "config": {
+        "as": "question",
+        "mode": "field",
+        "field": "question"
+      }
+    },
+    {
+      "id": "e_s_g",
+      "source": "solver",
+      "target": "grader",
+      "type": "handoff",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_q_g",
+      "source": "quizzer",
+      "target": "grader",
+      "type": "handoff",
+      "config": {
+        "as": "key",
+        "mode": "field",
+        "field": "answer"
+      }
+    },
+    {
+      "id": "e_g_s",
+      "source": "grader",
+      "target": "solver",
+      "type": "loop",
+      "config": {
+        "as": "feedback",
+        "mode": "field",
+        "field": "feedback",
+        "condition": "score < 85",
+        "max_iterations": 3
+      }
+    },
+    {
+      "id": "e_g_e",
+      "source": "grader",
+      "target": "export",
+      "type": "handoff",
+      "config": {
+        "as": "grade"
+      }
+    }
+  ]
+}

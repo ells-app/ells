@@ -13,7 +13,7 @@ import { useGraphStore } from "@/store/graphStore";
 import { useRunStore } from "@/store/runStore";
 import { useTutorialStore } from "@/store/tutorialStore";
 import { useViewStore } from "@/store/viewStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 const state = (): TutorialState => {
@@ -46,17 +46,17 @@ async function doStep(step: number) {
   };
   const { student, grader } = roles(graph().nodes);
   if (step === 1) {
-    graph().setNodeLabel(student?.id ?? add(), ko.tutorial.doStep);
+    graph().setNodeLabel(student?.id ?? add(), tx.tutorial.doStep);
   }
   if (step === 2 && student) {
     if (grader) graph().onConnect({ source: student.id, target: grader.id, sourceHandle: null, targetHandle: null });
     else add(student.id);
   }
-  if (step === 3 && grader) graph().setNodeLabel(grader.id, ko.tutorial.doStep2);
+  if (step === 3 && grader) graph().setNodeLabel(grader.id, tx.tutorial.doStep2);
   if (step === 4 && student && grader) saveLoopBack(grader.id, { to: student.id, field: "score", below: 85, max: 3 });
   if (step === 5 && student) {
     graph().patchNodeConfig(student.id, roleConfig(ROLES[0], []));
-    graph().patchNodeConfig(student.id, { role: ko.tutorial.doStepRole });
+    graph().patchNodeConfig(student.id, { role: tx.tutorial.doStepRole });
     useViewStore.getState().open(null);
   }
   if (step === 6) {
@@ -70,7 +70,7 @@ function targets(step: number, s: TutorialState): string[][] {
   const { student, grader } = roles(s.nodes);
   const node = (id?: string) => `[data-testid="node-${id}"]`;
   const one = (selector: string) => [selector];
-  const named = student?.data.label.trim() === ko.tutorial.doStep;
+  const named = student?.data.label.trim() === tx.tutorial.doStep;
   if (step === 1) return [one('[data-testid="add-menu"]'), ...(student && !named ? [one('[data-testid="card-name"]')] : []), one('[data-testid="add-station"]')];
   if (step === 2) return [one('[data-testid="add-menu"]'), [node(student?.id), `${node(student?.id)} [data-testid="card-add"]`]];
   if (step === 3) return [one('[data-testid="card-name"]'), one(node(grader?.id))];
@@ -147,7 +147,7 @@ export function Tutorial() {
   if (step === null) return null;
   const begin = async () => {
     const graph = useGraphStore.getState();
-    if (graph.dirty && graph.nodes.length && !window.confirm(ko.tutorial.tutorial)) return;
+    if (graph.dirty && graph.nodes.length && !window.confirm(tx.tutorial.tutorial)) return;
     useViewStore.getState().set({ view: "free" });
     useViewStore.getState().open(null);
     const empty = { name: TUTORIAL_NAME, nodes: [], edges: [] };
@@ -170,7 +170,7 @@ export function Tutorial() {
     if (!template) return;
     const { graph, swapped } = adaptModels(template.graph, useRunStore.getState().runners);
     useGraphStore.getState().loadGraph(graph);
-    if (swapped) useViewStore.getState().say(ko.ai.swapped[swapped]);
+    if (swapped) useViewStore.getState().say(tx.ai.swapped[swapped]);
   };
   const last = step >= STEPS.length;
   const box = step === 0 || last ? null : lit;
@@ -183,28 +183,28 @@ export function Tutorial() {
       ) : (
         <div aria-hidden className="pointer-events-none fixed inset-0 z-40" style={{ background: "var(--color-scrim-soft)" }} />
       )}
-      <div role="dialog" aria-label={ko.tutorial.tutorialAriaLabel} data-testid="tutorial" data-step={step + 1} className="fixed z-50 rounded-panel border border-ink bg-surface p-4 text-sm shadow-lg" style={{ width: BUBBLE.width, ...bubbleAt(box, screen) }}>
+      <div role="dialog" aria-label={tx.tutorial.tutorialAriaLabel} data-testid="tutorial" data-step={step + 1} className="fixed z-50 rounded-panel border border-ink bg-surface p-4 text-sm shadow-lg" style={{ width: BUBBLE.width, ...bubbleAt(box, screen) }}>
         {!last && <p className="text-xs text-dim">{step + 1}/{STEPS.length}</p>}
         <p className="mt-1 leading-relaxed">{last ? LAST_TEXT : STEPS[step].text}</p>
         {last && <p className="mt-2 text-[13px] text-dim">{LAST_HINT}</p>}
         <div className="mt-3 flex items-center gap-2">
-          {step === 0 && <button type="button" className="btn-primary" data-testid="tutorial-begin" onClick={() => void begin()}>{ko.tutorial.tutorial2}</button>}
+          {step === 0 && <button type="button" className="btn-primary" data-testid="tutorial-begin" onClick={() => void begin()}>{tx.tutorial.tutorial2}</button>}
           {last && (
             <>
-              <button type="button" className="btn-primary" data-testid="tutorial-finish" onClick={close}>{ko.tutorial.tutorial3}</button>
-              <button type="button" className="btn-secondary" data-testid="tutorial-example" onClick={() => void openExample()}>{ko.tutorial.tutorial4}</button>
+              <button type="button" className="btn-primary" data-testid="tutorial-finish" onClick={close}>{tx.tutorial.tutorial3}</button>
+              <button type="button" className="btn-secondary" data-testid="tutorial-example" onClick={() => void openExample()}>{tx.tutorial.tutorial4}</button>
             </>
           )}
-          {step > 0 && !last && <button type="button" className="btn-quiet" data-testid="tutorial-back" onClick={() => go(step - 1)}>{ko.tutorial.tutorial5}</button>}
-          {step > 0 && !last && done && step < STEPS.length - 1 && <button type="button" className="btn-secondary" data-testid="tutorial-next" onClick={() => go(step + 1)}>{ko.tutorial.tutorial6}</button>}
-          {!last && <button type="button" className="ml-auto text-[13px] text-dim hover:text-ink" data-testid="tutorial-skip" onClick={close}>{ko.tutorial.tutorial7}</button>}
+          {step > 0 && !last && <button type="button" className="btn-quiet" data-testid="tutorial-back" onClick={() => go(step - 1)}>{tx.tutorial.tutorial5}</button>}
+          {step > 0 && !last && done && step < STEPS.length - 1 && <button type="button" className="btn-secondary" data-testid="tutorial-next" onClick={() => go(step + 1)}>{tx.tutorial.tutorial6}</button>}
+          {!last && <button type="button" className="ml-auto text-[13px] text-dim hover:text-ink" data-testid="tutorial-skip" onClick={close}>{tx.tutorial.tutorial7}</button>}
         </div>
         {step > 0 && !last && !done && (
           <button type="button" className="mt-2 text-[13px] underline" data-testid="tutorial-do" disabled={busy}
             onClick={() => {
               setBusy(true);
               void doStep(step).finally(() => setBusy(false));
-            }}>{ko.tutorial.tutorial8}</button>
+            }}>{tx.tutorial.tutorial8}</button>
         )}
       </div>
     </>

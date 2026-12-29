@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from .graph.schema import DatasetConfig
 from .messages import annotate
 from .runtime.items import DatasetError, plan_items, read_item
-from . import __version__
+from . import __version__, i18n
 from . import connections
 from .keys import PROVIDERS, ensure_ignored
 from .editing.service import EditApplyRequest, EditPreview, EditProposeRequest
@@ -25,6 +25,7 @@ from .experiments.models import ExperimentCreate, ExperimentDetail, ExperimentRe
 from .experiments.service import ExperimentConflict, ExperimentNotFound, ExperimentRefused
 from .graph.schema import ArchiveRequest, GraphBody, GraphRecord, GraphSummary, Issue, OllamaModels, PromotionPreset, TemplateInfo
 from .graph.templates import list_templates
+from .practice import can_practise, practice_body
 from .helper import Helper, pick_helper
 from .home import HomePc, HomeRounds, disk_free_gb, merge_points, run_point, scicheck_points
 from .graph.validate import validate_graph
@@ -144,6 +145,7 @@ def create_app(
         gemini=services.registry.get("gemini_cli") if "gemini_cli" in services.registry.names() else None,
         project_default=lambda: SCICHECK_ROOT, memory_mb=lambda: services.settings.get().vram_total_mb)
     app.state.connections = links
+    i18n.use_choice(lambda: services.settings.get().language)
 
     @app.middleware("http")
     async def coded_messages(request: Request, call_next):
@@ -261,6 +263,11 @@ def create_app(
         await s.resources.wake()  # calls that wait for a free slot look again: the limit may have grown
         return saved
 
+    @app.get("/language")
+    def language(request: Request) -> dict[str, str]:
+        """The saved choice and the language it means on this PC. The web asks before it draws anything."""
+        return {"choice": svc(request).settings.get().language, "language": i18n.language()}
+
     @app.get("/resources", response_model=ResourcesOut)
     async def resources(request: Request):
         """Memory total/budget/used, loaded models, the calls running and waiting. Works without any GPU tool."""
@@ -291,6 +298,24 @@ def create_app(
     @app.get("/templates", response_model=list[TemplateInfo], response_model_exclude_none=True)
     def templates(request: Request):
         return list_templates(request.app.state.templates_dir)
+
+    @app.post("/templates/{template_id}/practice", response_model=RunSummary, status_code=201)
+    async def practise_template(template_id: str, request: Request):
+        """A copy of the example team, every model replaced by the mock runner, run to the end at once. Human
+        stations approve by themselves. Nothing that uses an account or money is called."""
+        found = next((t for t in list_templates(request.app.state.templates_dir) if t.id == template_id), None)
+        if found is None or not can_practise(found.graph):
+            raise HTTPException(404, "모의 실행으로 돌릴 수 있는 예시가 아닙니다.")
+        if any(n.type == "dataset" for n in found.graph.nodes):
+            copy_sample_papers(request)
+        body = practice_body(found.graph)
+        body.name = f"{body.name} {i18n.pick('(모의 실행)', '(practice)')}"
+        s = svc(request)
+        record = s.graphs.create(body)
+        run_id = s.run_service.start(record.id, record.version, RunConfig(auto_approve=True))
+        summary = s.runs.get_summary(run_id)
+        assert summary is not None
+        return summary
 
     # ------------------------------------------------------------------ connections (Phase 17)
 
@@ -643,11 +668,13 @@ def create_app(
 
     @app.post("/samples/papers")
     def copy_sample_papers(request: Request):
-        """Copies templates/sample-data/papers/*.md into data/datasets/papers/ (never overwrites a file that is there)."""
-        src_dir = request.app.state.templates_dir / "sample-data" / "papers"
+        """Copies the sample papers into data/datasets/ (never overwrites a file that is there). English ones keep to
+        their own folders, so that they never mix with Korean copies made earlier."""
+        folder = i18n.pick("papers", "papers-en")
+        src_dir = request.app.state.templates_dir / "sample-data" / folder
         if not src_dir.is_dir():
             raise HTTPException(404, "샘플 데이터 폴더를 찾을 수 없습니다.")
-        dest = request.app.state.data_dir / "datasets" / "papers"
+        dest = request.app.state.data_dir / "datasets" / folder
         dest.mkdir(parents=True, exist_ok=True)
         copied, skipped = [], []
         for f in sorted(src_dir.glob("*.md")):
@@ -657,7 +684,7 @@ def create_app(
             else:
                 target.write_bytes(f.read_bytes())
                 copied.append(f.name)
-        return {"copied": copied, "skipped": skipped, "path": "data/datasets/papers"}
+        return {"copied": copied, "skipped": skipped, "path": f"data/datasets/{folder}"}
 
     @app.websocket("/ws/runs/{run_id}")
     async def ws_run(ws: WebSocket, run_id: str):

@@ -1,14 +1,14 @@
 "use client";
 
 import { useHelp, type Check } from "./PcStatus";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const card = { fill: "var(--color-surface)", strokeWidth: 2, rx: 9 } as const;
 const stop = { fill: "var(--color-surface)", strokeWidth: 3 } as const;
 
 const STEPS = [
   {
-    title: ko.home.step1, what: ko.home.step1What, art: (
+    title: tx.home.step1, what: tx.home.step1What, art: (
       <>
         <rect x="45" y="22" width="70" height="44" stroke="var(--color-ink)" {...card} />
         <circle cx="45" cy="44" r="5" stroke="var(--color-line-3)" {...stop} />
@@ -19,7 +19,7 @@ const STEPS = [
     ),
   },
   {
-    title: ko.home.step2, what: ko.home.step2What, art: (
+    title: tx.home.step2, what: tx.home.step2What, art: (
       <>
         <rect x="6" y="28" width="44" height="32" stroke="var(--color-line)" {...card} />
         <rect x="110" y="28" width="44" height="32" stroke="var(--color-line)" {...card} />
@@ -30,7 +30,7 @@ const STEPS = [
     ),
   },
   {
-    title: ko.home.step3, what: ko.home.step3What, art: (
+    title: tx.home.step3, what: tx.home.step3What, art: (
       <>
         <path d="M10 44 H150" stroke="var(--color-line)" strokeWidth="6" strokeLinecap="round" />
         <path d="M10 44 H96" stroke="var(--color-line-3)" strokeWidth="6" strokeLinecap="round" />
@@ -47,10 +47,11 @@ export function FirstRun({ checks, onTutorial, onExample }: { checks: Check[]; o
   const help = useHelp();
   return (
     <div className="mx-auto w-full max-w-[1000px] px-8 py-14" data-testid="home-first">
-      <h1 className="text-3xl font-black leading-snug tracking-tight">{ko.home.intro}<br />{ko.home.intro2}</h1>
+      <h1 className="text-3xl font-black leading-snug tracking-tight">{tx.home.intro}</h1>
+      <p className="mt-2.5 text-[15px] leading-relaxed text-dim">{tx.home.intro2}</p>
       <div className="mt-5 flex gap-2.5">
-        <button type="button" className="btn-primary !min-h-11 !px-6 !text-[15px]" data-testid="first-tutorial" onClick={onTutorial}>{ko.home.startTutorial}</button>
-        <button type="button" className="btn-secondary !min-h-11 !px-5 !text-[15px]" data-testid="first-example" onClick={onExample}>{ko.home.startExample}</button>
+        <button type="button" className="btn-primary !min-h-11 !px-6 !text-[15px]" data-testid="first-tutorial" onClick={onTutorial}>{tx.home.startTutorial}</button>
+        <button type="button" className="btn-secondary !min-h-11 !px-5 !text-[15px]" data-testid="first-example" onClick={onExample}>{tx.home.startExample}</button>
       </div>
       <ul className="mt-10 grid grid-cols-3 gap-4">
         {STEPS.map((s) => (
@@ -63,8 +64,8 @@ export function FirstRun({ checks, onTutorial, onExample }: { checks: Check[]; o
       </ul>
       <section className="card mt-5 px-6 pb-1.5 pt-4">
         <div className="flex flex-wrap items-baseline gap-x-2.5">
-          <h2 className="mb-2 text-[15px] font-bold">{ko.home.beforeTitle}</h2>
-          <span className="text-[13px] text-dim">{ko.home.beforeNote}</span>
+          <h2 className="mb-2 text-[15px] font-bold">{tx.home.beforeTitle}</h2>
+          <span className="text-[13px] text-dim">{tx.home.beforeNote}</span>
         </div>
         {checks.map((c) => (
           <div key={c.key} className="flex items-center gap-2.5 border-t border-line py-2.5 text-sm" data-testid={`check-${c.key}`} data-ok={String(c.ok)}>

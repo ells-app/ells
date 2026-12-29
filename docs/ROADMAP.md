@@ -15,3 +15,5 @@ A phase starts only when the previous one meets all of its criteria.
 | 8 | Training nodes (optional) | LoRA training on passing data → registered as an Ollama model → re-evaluation |
 
 MVP = Phases 0 to 5.
+
+After the roadmap above: an English interface beside the Korean one (version 0.2.0).

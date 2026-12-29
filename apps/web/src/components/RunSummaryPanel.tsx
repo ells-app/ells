@@ -2,14 +2,14 @@
 
 import type { ExportOut, ItemOut } from "@/lib/convert";
 import { fmtCost, fmtTokens } from "@/lib/format";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const ITEM_STATUS: Record<string, { text: string; tone: string }> = {
-  pending: { text: ko.runSummaryPanel.itemStatusText, tone: "text-dim" },
-  running: { text: ko.runSummaryPanel.itemStatusText2, tone: "text-ink" },
-  completed: { text: ko.runSummaryPanel.itemStatusText3, tone: "text-ink" },
-  failed: { text: ko.runSummaryPanel.itemStatusText4, tone: "text-ink" },
-  rejected: { text: ko.runSummaryPanel.itemStatusText5, tone: "text-ink" },
+  pending: { text: tx.runSummaryPanel.itemStatusText, tone: "text-dim" },
+  running: { text: tx.runSummaryPanel.itemStatusText2, tone: "text-ink" },
+  completed: { text: tx.runSummaryPanel.itemStatusText3, tone: "text-ink" },
+  failed: { text: tx.runSummaryPanel.itemStatusText4, tone: "text-ink" },
+  rejected: { text: tx.runSummaryPanel.itemStatusText5, tone: "text-ink" },
 };
 
 export type SummaryTotals = { calls: number; tokensIn: number; tokensOut: number; costUsd: number };
@@ -33,19 +33,19 @@ export function RunSummaryPanel({
   const passed = items.filter((i) => i.passed).length;
   return (
     <section className="flex flex-col gap-3 text-xs" data-testid="run-summary">
-      <h3 className="text-xs font-semibold text-dim">{ko.runSummaryPanel.runSummaryPanel}</h3>
+      <h3 className="text-xs font-semibold text-dim">{tx.runSummaryPanel.runSummaryPanel}</h3>
       {items.length > 0 && (
         <>
-          <p data-testid="summary-counts">{ko.runSummaryPanel.runSummaryPanel2(ended, items.length)}<span className="text-ink">{passed}</span>{ko.runSummaryPanel.runSummaryPanel3(ended - passed)}
+          <p data-testid="summary-counts">{tx.runSummaryPanel.runSummaryPanel2(ended, items.length)}<span className="text-ink">{passed}</span>{tx.runSummaryPanel.runSummaryPanel3(ended - passed)}
           </p>
           <table className="w-full border-collapse text-left">
             <thead className="text-dim">
               <tr>
-                <th className="py-1 pr-2 font-medium">{ko.runSummaryPanel.runSummaryPanel4}</th>
-                <th className="py-1 pr-2 font-medium">{ko.runSummaryPanel.runSummaryPanel5}</th>
-                <th className="py-1 pr-2 text-right font-medium">{ko.runSummaryPanel.runSummaryPanel6}</th>
-                <th className="py-1 pr-2 text-right font-medium">{ko.runSummaryPanel.runSummaryPanel7}</th>
-                <th className="py-1 font-medium">{ko.runSummaryPanel.runSummaryPanel8}</th>
+                <th className="py-1 pr-2 font-medium">{tx.runSummaryPanel.runSummaryPanel4}</th>
+                <th className="py-1 pr-2 font-medium">{tx.runSummaryPanel.runSummaryPanel5}</th>
+                <th className="py-1 pr-2 text-right font-medium">{tx.runSummaryPanel.runSummaryPanel6}</th>
+                <th className="py-1 pr-2 text-right font-medium">{tx.runSummaryPanel.runSummaryPanel7}</th>
+                <th className="py-1 font-medium">{tx.runSummaryPanel.runSummaryPanel8}</th>
               </tr>
             </thead>
             <tbody>
@@ -65,7 +65,7 @@ export function RunSummaryPanel({
                     <td className="py-1 pr-2 text-right">{i.attempts || "-"}</td>
                     <td className="py-1">
                       {["completed", "failed", "rejected"].includes(i.status) ? (
-                        i.passed ? <span className="text-ink">{ko.runSummaryPanel.runSummaryPanel9}</span> : <span className="text-dim">✗</span>
+                        i.passed ? <span className="text-ink">{tx.runSummaryPanel.runSummaryPanel9}</span> : <span className="text-dim">✗</span>
                       ) : null}
                     </td>
                   </tr>
@@ -80,17 +80,17 @@ export function RunSummaryPanel({
           ))}
         </>
       )}
-      <p className="text-dim" data-testid="summary-totals">{ko.runSummaryPanel.runSummaryPanel10(totals.calls, fmtTokens(totals.tokensIn, totals.tokensOut), fmtCost(totals.costUsd))}
+      <p className="text-dim" data-testid="summary-totals">{tx.runSummaryPanel.runSummaryPanel10(totals.calls, fmtTokens(totals.tokensIn, totals.tokensOut), fmtCost(totals.costUsd))}
       </p>
       <div>
-        <div className="mb-1 text-dim">{ko.runSummaryPanel.runSummaryPanel11}</div>
+        <div className="mb-1 text-dim">{tx.runSummaryPanel.runSummaryPanel11}</div>
         {exports.length === 0 ? (
-          <p className="text-dim">{ko.runSummaryPanel.runSummaryPanel12}</p>
+          <p className="text-dim">{tx.runSummaryPanel.runSummaryPanel12}</p>
         ) : (
           <ul className="flex flex-col gap-1" data-testid="summary-exports">
             {exports.map((e) => (
               <li key={e.path} className="break-all">
-                data/{e.path}, <span className="text-ink">{ko.runSummaryPanel.runSummaryPanel13(e.lines)}</span>
+                data/{e.path}, <span className="text-ink">{tx.runSummaryPanel.runSummaryPanel13(e.lines)}</span>
               </li>
             ))}
           </ul>

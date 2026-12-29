@@ -12,6 +12,7 @@ REAL_APPDATA = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roam
 _SESSION = Path(tempfile.mkdtemp(prefix="ells-tests-"))
 os.environ["ELLS_DATA_DIR"] = str(_SESSION / "data")
 os.environ["ELLS_ENV_FILE"] = str(_SESSION / "test.env")
+os.environ["ELLS_LANG"] = "ko"  # the reference copy, whatever language this Windows speaks
 
 from agentloom.app import create_app  # noqa: E402
 from agentloom.training import presets  # noqa: E402

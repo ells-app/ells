@@ -21,7 +21,7 @@ import { DeleteRecords, ExportRun, RecordMenu, SelectionBar, type MenuItem } fro
 import type { components } from "@/types/api";
 import { AppHeader } from "./AppHeader";
 import { LineStrip } from "./LineStrip";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { experimentHref, runHref } from "@/lib/routes";
 
 type Digest = components["schemas"]["RunDigest"];
@@ -64,12 +64,12 @@ const GRID = "card grid w-full grid-cols-[minmax(0,1fr)_300px_96px_104px] items-
 /** The tick in front of a line; a line that cannot be ticked keeps the space. */
 function Tick({ record, ticked, some, onTick }: { record?: Record_; ticked?: boolean; some?: boolean; onTick?: () => void }) {
   if (!record) return <span className="w-4 shrink-0" />;
-  return <input type="checkbox" className="size-4 shrink-0" aria-label={ko.records.select(record.name)} data-testid={`tick-${record.key}`}
+  return <input type="checkbox" className="size-4 shrink-0" aria-label={tx.records.select(record.name)} data-testid={`tick-${record.key}`}
     ref={(el) => { if (el) el.indeterminate = !!some; }} checked={!!ticked} disabled={record.working} onChange={onTick} />;
 }
 
 /** Under a second is not worth counting; from ten minutes on whole minutes are enough. */
-const shortTime = (ms: number) => (ms < 1000 ? ko.runsList.shortTime : ms >= 600_000 ? ko.runsList.shortTime2(Math.round(ms / 60_000)) : fmtDuration(ms));
+const shortTime = (ms: number) => (ms < 1000 ? tx.runsList.shortTime : ms >= 600_000 ? tx.runsList.shortTime2(Math.round(ms / 60_000)) : fmtDuration(ms));
 
 /** The word of each finished comparison or ablation, as its own screen says it. */
 function useExperimentWords(experiments: ExperimentSummary[]) {
@@ -113,7 +113,7 @@ function Row({ run, digest, graph, experimentKind, onOpen, onRename, tick, menu,
   const kinds = (graph?.nodes ?? []).map((n) => n.data.kind);
   const group = runGroup(digest?.experiment_id, kinds, run.graph_name);
   const elapsed = runDurationMs(run.started_at, run.finished_at);
-  const verdict = digest?.promote == null ? null : digest.promote ? ko.runsList.row : ko.runsList.row2;
+  const verdict = digest?.promote == null ? null : digest.promote ? tx.runsList.row : tx.runsList.row2;
   return (
     <li className="flex items-center gap-3">
       {tick}
@@ -122,7 +122,7 @@ function Row({ run, digest, graph, experimentKind, onOpen, onRename, tick, menu,
         className={GRID}>
         <span className="min-w-0">
           <span className="block truncate text-[14.5px] font-bold">{titleOf(run)}</span>
-          <span className="mt-0.5 block text-xs text-dim" title={ko.runsList.rowTitle(fmtTime(run.started_at), fmtDuration(elapsed))}>
+          <span className="mt-0.5 block text-xs text-dim" title={tx.runsList.rowTitle(fmtTime(run.started_at), fmtDuration(elapsed))}>
             {fmtDay(run.started_at)}, {shortTime(digest?.active_ms || elapsed)}
             {run.kind !== "run" && `, ${RUN_KIND_LABEL[run.kind] ?? run.kind}`}
           </span>
@@ -132,14 +132,14 @@ function Row({ run, digest, graph, experimentKind, onOpen, onRename, tick, menu,
           : <span className="text-[13px] text-dim" title={group === "experiment" ? EXPERIMENT_KIND[experimentKind ?? ""] : undefined}>{kindWords(group, kinds, experimentKind)}</span>}
         <span className="text-right text-[14px]">{run.cost_usd > 0 ? fmtCost(run.cost_usd) : ""}</span>
         <span className="text-[14px]">
-          {verdict && run.status === "completed" ? <b>{verdict}</b> : run.status === "completed" ? <span className="text-dim">{ko.runsList.row3}</span> : <StatusText status={run.status} />}
+          {verdict && run.status === "completed" ? <b>{verdict}</b> : run.status === "completed" ? <span className="text-dim">{tx.runsList.row3}</span> : <StatusText status={run.status} />}
         </span>
       </button>
       <RecordMenu name={titleOf(run)} testId={`run-menu-${run.id}`} note={note}
-        items={[{ label: ko.records.rename, testId: `rename-${run.id}`, run: () => setEditing(true) }, ...menu]} />
+        items={[{ label: tx.records.rename, testId: `rename-${run.id}`, run: () => setEditing(true) }, ...menu]} />
       {editing && (
-        <input autoFocus aria-label={ko.runsList.rowAriaLabel} data-testid="rename-input" defaultValue={titleOf(run)} maxLength={120}
-          placeholder={ko.runsList.rowPlaceholder} className="field absolute left-4 top-1/2 !w-[min(420px,50%)] -translate-y-1/2 border border-ink !bg-surface"
+        <input autoFocus aria-label={tx.runsList.rowAriaLabel} data-testid="rename-input" defaultValue={titleOf(run)} maxLength={120}
+          placeholder={tx.runsList.rowPlaceholder} className="field absolute left-4 top-1/2 !w-[min(420px,50%)] -translate-y-1/2 border border-ink !bg-surface"
           onBlur={(e) => save(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) save(e.currentTarget.value);
@@ -164,7 +164,7 @@ function BundleRow({ testId, title, day, activeMs, count, kind, kindTitle, cost,
         <button type="button" data-testid={testId} aria-expanded={open} onClick={onToggle} className={GRID}>
           <span className="min-w-0">
             <span className="block truncate text-[14.5px] font-bold"><span aria-hidden className="mr-1.5 text-dim">{open ? "▾" : "▸"}</span>{title}</span>
-            <span className="mt-0.5 block text-xs text-dim">{ko.runsList.bundleRow(fmtDay(day), activeMs > 0 ? `, ${shortTime(activeMs)}` : "", count)}</span>
+            <span className="mt-0.5 block text-xs text-dim">{tx.runsList.bundleRow(fmtDay(day), activeMs > 0 ? `, ${shortTime(activeMs)}` : "", count)}</span>
           </span>
           <span className="text-[13px] text-dim" title={kindTitle}>{kind}</span>
           <span className="text-right text-[14px]">{cost > 0 ? fmtCost(cost) : ""}</span>
@@ -228,7 +228,7 @@ export function RunsList() {
     if (experimentOf(id)) return id;
     if (groupOf(r) === "tutorial") return `tutorial:${new Date(r.started_at).toDateString()}`;
     const kinds = nodesOf(r).map((n) => n.data.kind);
-    return kinds.length && groupOf(r) === "check" && kindWords("check", kinds) === ko.runsList.runsList ? checkKey(r.started_at, nodesOf(r)) : null;
+    return kinds.length && groupOf(r) === "check" && kindWords("check", kinds) === tx.runsList.runsList ? checkKey(r.started_at, nodesOf(r)) : null;
   };
   const isTutorial = (entry: { run: RunSummary } | { experiment: string; runs: RunSummary[] }) => groupOf("run" in entry ? entry.run : entry.runs[0]) === "tutorial";
   const gathered = (list: RunSummary[]) => gatherRuns(list, bundleOf)
@@ -272,9 +272,9 @@ export function RunsList() {
     .then((started) => router.push(runHref(started.id)), fail);
   const keeping = (record: Record_): MenuItem[] => [
     inArchive
-      ? { label: ko.records.restore, testId: "record-restore", run: () => manage("restore", [record]), blocked: record.working }
-      : { label: ko.records.archive, testId: "record-archive", run: () => manage("archive", [record]), blocked: record.working },
-    { label: ko.records.remove, testId: "record-delete", run: () => setDeleting([record]), blocked: record.working },
+      ? { label: tx.records.restore, testId: "record-restore", run: () => manage("restore", [record]), blocked: record.working }
+      : { label: tx.records.archive, testId: "record-archive", run: () => manage("archive", [record]), blocked: record.working },
+    { label: tx.records.remove, testId: "record-delete", run: () => setDeleting([record]), blocked: record.working },
   ];
   // The tick of a line. A group of checks has none of its own: it stands for the runs in it.
   const tickFor = (record: Record_) => {
@@ -290,11 +290,11 @@ export function RunsList() {
     return (
       <Row key={r.id} run={r} digest={digests[r.id]} graph={graphs[key(r)]} experimentKind={experimentKind} onOpen={() => (selecting && !unit && !record.working ? setTicked((all) => toggleAll([r.id], all)) : router.push(runHref(r.id)))}
         tick={unit ? (selecting ? null : false) : tickFor(record)}
-        note={unit ? ko.records.inExperiment : record.working ? ko.records.stopFirst : undefined}
+        note={unit ? tx.records.inExperiment : record.working ? tx.records.stopFirst : undefined}
         menu={[
-          { label: ko.records.again, testId: "record-again", run: () => again(r) },
-          { label: ko.records.openGraph, testId: "record-graph", run: () => openGraph(r.graph_id) },
-          { label: ko.records.export, testId: "record-export", run: () => setExporting(r) },
+          { label: tx.records.again, testId: "record-again", run: () => again(r) },
+          { label: tx.records.openGraph, testId: "record-graph", run: () => openGraph(r.graph_id) },
+          { label: tx.records.export, testId: "record-export", run: () => setExporting(r) },
           ...(unit ? [] : keeping(record)),
         ]}
         onRename={(name) => void api.renameRun(r.id, name).then(() => setTurn((n) => n + 1), fail)} />
@@ -324,26 +324,26 @@ export function RunsList() {
       <main className="min-h-0 flex-1 overflow-auto px-12 py-9">
         <div className="page-column">
           <div className="flex items-center gap-4">
-            <h1 className="mr-auto text-[28px] font-black tracking-tight">{ko.runsList.runsList2}</h1>
+            <h1 className="mr-auto text-[28px] font-black tracking-tight">{tx.runsList.runsList2}</h1>
             {!selecting && entries.length > 0 && (
-              <button type="button" className="btn-secondary" data-testid="select-mode" onClick={() => setSelecting(true)}>{ko.records.pick}</button>
+              <button type="button" className="btn-secondary" data-testid="select-mode" onClick={() => setSelecting(true)}>{tx.records.pick}</button>
             )}
           </div>
-          <div className="my-5 flex flex-wrap items-center gap-2" role="group" aria-label={ko.runsList.runsListAriaLabel}>
-            {[...RUN_GROUPS, { key: "archive" as const, label: ko.records.archiveFilter }].map((g) => (
+          <div className="my-5 flex flex-wrap items-center gap-2" role="group" aria-label={tx.runsList.runsListAriaLabel}>
+            {[...RUN_GROUPS, { key: "archive" as const, label: tx.records.archiveFilter }].map((g) => (
               <button key={g.key} type="button" aria-pressed={group === g.key} data-testid={`filter-${g.key}`}
                 className={group === g.key ? "btn-primary" : "btn-secondary"} onClick={() => pickGroup(g.key)}>{g.label}</button>
             ))}
-            <input aria-label={ko.runsList.runsListAriaLabel2} placeholder={ko.runsList.runsListAriaLabel2} data-testid="run-search" className="field ml-auto !w-60 !bg-surface" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input aria-label={tx.runsList.runsListAriaLabel2} placeholder={tx.runsList.runsListAriaLabel2} data-testid="run-search" className="field ml-auto !w-60 !bg-surface" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           {error && <p role="alert" className="mb-4 rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{error}</p>}
-          {!runs && !error && <p className="text-dim">{ko.runsList.runsList3}</p>}
-          {!inArchive && runs && runs.length === 0 && <p className="text-dim">{ko.runsList.runsList4}</p>}
-          {inArchive && archived.length === 0 && <p className="text-dim">{ko.records.archiveEmpty}</p>}
-          {((inArchive ? archived : runs)?.length ?? 0) > 0 && entries.length === 0 && <p className="text-dim">{ko.runsList.runsList5}</p>}
+          {!runs && !error && <p className="text-dim">{tx.runsList.runsList3}</p>}
+          {!inArchive && runs && runs.length === 0 && <p className="text-dim">{tx.runsList.runsList4}</p>}
+          {inArchive && archived.length === 0 && <p className="text-dim">{tx.records.archiveEmpty}</p>}
+          {((inArchive ? archived : runs)?.length ?? 0) > 0 && entries.length === 0 && <p className="text-dim">{tx.runsList.runsList5}</p>}
           {selecting && (
             <SelectionBar count={selected.length} state={header} empty={keys.length === 0}
-              archiveLabel={inArchive ? ko.records.restore : ko.records.archive}
+              archiveLabel={inArchive ? tx.records.restore : tx.records.archive}
               onAll={() => setTicked((all) => toggleAll(keys, all))} onArchive={() => manage(inArchive ? "restore" : "archive", selected)}
               onDelete={() => setDeleting(selected)} onCancel={stopSelecting} />
           )}
@@ -360,8 +360,8 @@ export function RunsList() {
                 const first = entry.runs[0];
                 return (
                   <BundleRow key={id} testId="check-group" title={checkTitle(titleOf(first), nodesOf(first))} day={first.started_at} activeMs={activeMs}
-                    count={entry.runs.length} tick={tickFor(whole)} menu={<RecordMenu name={whole.name} testId="bundle-menu" items={keeping(whole)} note={whole.working ? ko.records.stopFirst : undefined} />}
-                    kind={groupOf(first) === "tutorial" ? ko.runList.tutorial : ko.runsList.runsList} cost={entry.runs.reduce((sum, r) => sum + r.cost_usd, 0)} word={<span className="text-dim">{ko.runsList.row3}</span>}
+                    count={entry.runs.length} tick={tickFor(whole)} menu={<RecordMenu name={whole.name} testId="bundle-menu" items={keeping(whole)} note={whole.working ? tx.records.stopFirst : undefined} />}
+                    kind={groupOf(first) === "tutorial" ? tx.runList.tutorial : tx.runsList.runsList} cost={entry.runs.reduce((sum, r) => sum + r.cost_usd, 0)} word={<span className="text-dim">{tx.runsList.row3}</span>}
                     open={open} onToggle={() => toggle(id)}>{inside}</BundleRow>
                 );
               }
@@ -369,13 +369,13 @@ export function RunsList() {
                 <BundleRow key={id} testId={`experiment-group-${id}`} title={experimentTitle(experiment)} day={experiment.created_at} activeMs={activeMs}
                   count={experiment.units_done} kind={kindWords("experiment", [], experiment.kind)} kindTitle={EXPERIMENT_KIND[experiment.kind]} cost={experiment.cost_usd}
                   word={words[id] ? <b>{words[id]}</b> : <span className="text-dim">{EXPERIMENT_STATUS_LABEL[experiment.status] ?? experiment.status}</span>}
-                  tick={tickFor(whole)} menu={<RecordMenu name={whole.name} testId={`experiment-menu-${id}`} note={whole.working ? ko.records.stopFirst : undefined}
-                    items={[{ label: ko.records.result, testId: `experiment-open-${id}`, run: () => router.push(experimentHref(id)) }, ...keeping(whole)]} />}
+                  tick={tickFor(whole)} menu={<RecordMenu name={whole.name} testId={`experiment-menu-${id}`} note={whole.working ? tx.records.stopFirst : undefined}
+                    items={[{ label: tx.records.result, testId: `experiment-open-${id}`, run: () => router.push(experimentHref(id)) }, ...keeping(whole)]} />}
                   open={open} onToggle={() => toggle(id)}>{inside}</BundleRow>
               );
             })}
           </ul>
-          {entries.length > 0 && <p className="mt-3 text-[13px] text-dim">{ko.runsList.runsList6}</p>}
+          {entries.length > 0 && <p className="mt-3 text-[13px] text-dim">{tx.runsList.runsList6}</p>}
         </div>
       </main>
       {exporting && <ExportRun runId={exporting.id} name={titleOf(exporting)} onClose={() => setExporting(null)} />}

@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import type { ExperimentDetail, TuneResult } from "@/lib/convert";
 import { ciLabel, costText, scoreText } from "@/lib/ablation";
 import { applyState, stepState } from "@/lib/tune";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const TONE = { ok: "text-ink", danger: "text-ink", muted: "text-dim" } as const;
 
@@ -27,8 +27,8 @@ export function TuneView({ expId, d, tune, onChange }: { expId: string; d: Exper
   };
   return (
     <section className="flex flex-col gap-3" data-testid="tune-view">
-      <p className="text-lg font-semibold" data-testid="headline">{tune.headline || ko.tuneView.tuneView}</p>
-      <p className="text-sm text-dim">{ko.tuneView.tuneView2(tune.metric_label, tune.target_min)}<b>{ko.tuneView.tuneView3}</b>{ko.tuneView.tuneView4((tune.explore_items ?? []).length)}{tune.split ? <>{ko.tuneView.tuneView5}{" "}<b>{ko.tuneView.tuneView6}</b>{ko.tuneView.tuneView7((tune.confirm_items ?? []).length)}</> : ko.tuneView.tuneView8}{ko.tuneView.tuneView9(ciLabel(tune.ci_level))}{tune.base_score != null && <>{ko.tuneView.tuneView10(tune.base_score.toFixed(1))}{tune.final_score != null && tune.adopted > 0 ? <>{ko.tuneView.tuneView11(tune.final_score.toFixed(1))}</> : null}.</>}
+      <p className="text-lg font-semibold" data-testid="headline">{tune.headline || tx.tuneView.tuneView}</p>
+      <p className="text-sm text-dim">{tx.tuneView.tuneView2(tune.metric_label, tune.target_min)}<b>{tx.tuneView.tuneView3}</b>{tx.tuneView.tuneView4((tune.explore_items ?? []).length)}{tune.split ? <>{tx.tuneView.tuneView5}{" "}<b>{tx.tuneView.tuneView6}</b>{tx.tuneView.tuneView7((tune.confirm_items ?? []).length)}</> : tx.tuneView.tuneView8}{tx.tuneView.tuneView9(ciLabel(tune.ci_level))}{tune.base_score != null && <>{tx.tuneView.tuneView10(tune.base_score.toFixed(1))}{tune.final_score != null && tune.adopted > 0 ? <>{tx.tuneView.tuneView11(tune.final_score.toFixed(1))}</> : null}.</>}
       </p>
       {(tune.warnings ?? []).map((w) => (
         <p key={w} className="rounded-field border border-line-2 bg-tint-out px-3 py-2 text-sm text-on-tint-out" data-testid="tune-warning">{w}</p>
@@ -45,7 +45,7 @@ export function TuneView({ expId, d, tune, onChange }: { expId: string; d: Exper
                 <span className="font-medium" data-testid="tune-summary">{s.summary}</span>
               </div>
               <div className="ml-[3.75rem] text-xs text-dim">
-                {s.tried && <span>{ko.tuneView.tuneView12(scoreText(s.explore), costText(s.cost_rel))}</span>}{s.reason}
+                {s.tried && <span>{tx.tuneView.tuneView12(scoreText(s.explore), costText(s.cost_rel))}</span>}{s.reason}
               </div>
             </li>
           );
@@ -54,9 +54,9 @@ export function TuneView({ expId, d, tune, onChange }: { expId: string; d: Exper
 
       {tune.adopted > 0 && (
         <div className="rounded-card border border-line bg-surface px-4 py-3 text-sm" data-testid="tune-confirm">
-          <div className="text-xs font-semibold text-dim">{ko.tuneView.tuneView13}</div>
-          <p className="mt-1 ">{ko.tuneView.tuneView14(scoreText(tune.confirm), costText(tune.cost_rel))}
-            {tune.confirm && <span className="ml-2 text-xs text-dim">{ko.tuneView.tuneView15(tune.confirm.n)}</span>}
+          <div className="text-xs font-semibold text-dim">{tx.tuneView.tuneView13}</div>
+          <p className="mt-1 ">{tx.tuneView.tuneView14(scoreText(tune.confirm), costText(tune.cost_rel))}
+            {tune.confirm && <span className="ml-2 text-xs text-dim">{tx.tuneView.tuneView15(tune.confirm.n)}</span>}
           </p>
         </div>
       )}
@@ -64,7 +64,7 @@ export function TuneView({ expId, d, tune, onChange }: { expId: string; d: Exper
       {done && (
         <div className="flex items-center gap-3">
           <button type="button" disabled={busy || !state.can} onClick={() => void apply()} data-testid="apply-tune"
-            className="rounded-field bg-ink px-4 py-2 text-sm font-medium text-on-ink disabled:opacity-40">{ko.tuneView.tuneView16}</button>
+            className="rounded-field bg-ink px-4 py-2 text-sm font-medium text-on-ink disabled:opacity-40">{tx.tuneView.tuneView16}</button>
           <span className="text-sm text-dim" data-testid="apply-note">{state.note}</span>
           {error && <span role="alert" className="text-sm text-ink">{error}</span>}
         </div>

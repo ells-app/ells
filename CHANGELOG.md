@@ -2,6 +2,16 @@
 
 A short note of what appeared on each date, newest first.
 
+## 2026-12-30 — 0.2.0
+
+- English interface: screens, messages, example teams, sample papers, the instructions sent to the AI and the installer. ells follows the Windows language (Korean, otherwise English) and the settings let you choose.
+- The first screens introduce ells as a way to put a team of AIs to work; the tutorial now builds a small writing team.
+- "Try once in practice mode" on an example team runs it to the end without any AI account or cost.
+- "Check for updates" in the settings. It asks GitHub only when you click it.
+- Error messages say what happened and what to do, without internal codes; the `ells` command follows your language.
+- Fixed missing-file (404) requests when moving between pages in the installed app.
+- Installs over 0.1.0 and keeps your graphs, run history, settings and keys.
+
 ## 2026-12-28 — AgentLoom is now ells
 
 - The app was renamed from AgentLoom to ells. Two L's interlock around one task — the LL in LLM.

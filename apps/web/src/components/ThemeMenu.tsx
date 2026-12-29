@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { THEME_CHOICES, type ThemeChoice } from "@/lib/theme";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
-const LABEL: Record<ThemeChoice, string> = { system: ko.themeMenu.system, light: ko.themeMenu.light, dark: ko.themeMenu.dark };
+const LABEL: Record<ThemeChoice, string> = { system: tx.themeMenu.system, light: tx.themeMenu.light, dark: tx.themeMenu.dark };
 
 /** The header button: follow the computer, light or dark. The choice is kept in the engine settings. */
 export function ThemeMenu() {
@@ -56,7 +56,7 @@ export function ThemeMenu() {
   return (
     <div ref={box} className="relative shrink-0">
       <button type="button" className="flex size-9 items-center justify-center rounded-full border border-line text-ink hover:border-ink"
-        aria-label={ko.themeMenu.button(LABEL[choice])} title={ko.themeMenu.button(LABEL[choice])} aria-haspopup="menu" aria-expanded={open}
+        aria-label={tx.themeMenu.button(LABEL[choice])} title={tx.themeMenu.button(LABEL[choice])} aria-haspopup="menu" aria-expanded={open}
         data-testid="theme-button" onClick={() => setOpen((v) => !v)}>
         {/* A disc half filled: light and dark in one mark. */}
         <svg aria-hidden viewBox="0 0 16 16" width="16" height="16">
@@ -65,7 +65,7 @@ export function ThemeMenu() {
         </svg>
       </button>
       {open && (
-        <ul role="menu" aria-label={ko.themeMenu.menu} className="card absolute right-0 top-11 z-[1500] w-max min-w-44 p-1.5">
+        <ul role="menu" aria-label={tx.themeMenu.menu} className="card absolute right-0 top-11 z-[1500] w-max min-w-44 p-1.5">
           {THEME_CHOICES.map((c) => (
             <li key={c} role="none">
               <button type="button" role="menuitemradio" aria-checked={choice === c} autoFocus={choice === c} data-testid={`theme-${c}`}
@@ -79,7 +79,7 @@ export function ThemeMenu() {
         </ul>
       )}
       {failed && !open && (
-        <p role="alert" className="card absolute right-0 top-11 z-[1500] w-64 px-3 py-2 text-[12.5px] leading-relaxed">{ko.themeMenu.notSaved}</p>
+        <p role="alert" className="card absolute right-0 top-11 z-[1500] w-64 px-3 py-2 text-[12.5px] leading-relaxed">{tx.themeMenu.notSaved}</p>
       )}
     </div>
   );

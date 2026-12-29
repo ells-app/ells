@@ -1,0 +1,43 @@
+{
+  "edges": [
+    {
+      "config": {
+        "mode": "full"
+      },
+      "id": "e_eval_promote",
+      "source": "eval",
+      "target": "promote",
+      "type": "handoff"
+    }
+  ],
+  "name": "scicheck evaluation and promotion rule",
+  "nodes": [
+    {
+      "config": {
+        "baseline_model": "qwen3:14b",
+        "model": "my-model:latest",
+        "preset": "scicheck-dev",
+        "scorer": "scicheck-f1"
+      },
+      "id": "eval",
+      "label": "scicheck dev evaluation",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "eval"
+    },
+    {
+      "config": {
+        "preset": "scicheck"
+      },
+      "id": "promote",
+      "label": "Promotion rule",
+      "position": {
+        "x": 320,
+        "y": 0
+      },
+      "type": "promote"
+    }
+  ]
+}

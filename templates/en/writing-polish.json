@@ -1,0 +1,145 @@
+{
+  "name": "Writing polish team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Draft",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "critic",
+      "type": "session",
+      "label": "Critique",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the text and write concretely what to fix in its claims, evidence, structure and sentences. If a revised text and a score note come in, critique that text."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "rewrite",
+      "type": "session",
+      "label": "Rewrite",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the draft and the critique and rewrite the whole text. Keep the writer's meaning and voice. Write only the revised text."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "score",
+      "type": "session",
+      "label": "Score",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Score the revised text out of 100 and write what else to fix.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Result",
+      "config": {
+        "title": "Polished text"
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_critic",
+      "source": "input",
+      "target": "critic",
+      "type": "handoff",
+      "config": {
+        "as": "draft"
+      }
+    },
+    {
+      "id": "e_critic_rewrite",
+      "source": "critic",
+      "target": "rewrite",
+      "type": "handoff",
+      "config": {
+        "as": "Critique"
+      }
+    },
+    {
+      "id": "e_input_rewrite",
+      "source": "input",
+      "target": "rewrite",
+      "type": "handoff",
+      "config": {
+        "as": "draft"
+      }
+    },
+    {
+      "id": "e_rewrite_score",
+      "source": "rewrite",
+      "target": "score",
+      "type": "handoff",
+      "config": {
+        "as": "revised text"
+      }
+    },
+    {
+      "id": "e_score_critic",
+      "source": "score",
+      "target": "critic",
+      "type": "loop",
+      "config": {
+        "as": "score note",
+        "condition": "score < 85",
+        "max_iterations": 3,
+        "mode": "field",
+        "field": "feedback"
+      }
+    },
+    {
+      "id": "e_rewrite_output",
+      "source": "rewrite",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

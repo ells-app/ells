@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { HomeRounds, RoundPoint } from "@/lib/convert";
 import { reasonLine, roundName, roundSummary } from "@/lib/home";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 const LEFT = 44;
@@ -17,9 +17,9 @@ function Chart({ points, best }: { points: RoundPoint[]; best: RoundPoint | null
   const y = (v: number) => BOTTOM - ((BOTTOM - TOP) * v) / max;
   const path = (value: (p: RoundPoint) => number) => points.map((p, i) => `${i ? "L" : "M"}${x(i)} ${y(value(p))}`).join(" ");
   const last = points.length - 1;
-  const said = points.map((p) => `${roundName(p)} ${ko.home.scores(score(p.f1), score(p.fp_rate))}`).join(". ");
+  const said = points.map((p) => `${roundName(p)} ${tx.home.scores(score(p.f1), score(p.fp_rate))}`).join(". ");
   return (
-    <svg viewBox="0 0 640 250" className="w-full" role="img" aria-label={ko.home.roundsChart(said)}>
+    <svg viewBox="0 0 640 250" className="w-full" role="img" aria-label={tx.home.roundsChart(said)}>
       {Array.from({ length: Math.round(max * 5) + 1 }, (_, i) => i / 5).map((v) => (
         <g key={v}>
           <line x1={LEFT} y1={y(v)} x2={RIGHT} y2={y(v)} stroke="var(--color-line)" />
@@ -38,14 +38,14 @@ function Chart({ points, best }: { points: RoundPoint[]; best: RoundPoint | null
             {p === best && (
               <>
                 <circle cx={x(i)} cy={y(p.f1)} r="11" fill="none" stroke="var(--color-ink)" strokeWidth="1.5" />
-                <text x={x(i)} y={y(p.f1) - 18} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-ink)">{ko.home.bestModel}</text>
+                <text x={x(i)} y={y(p.f1) - 18} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--color-ink)">{tx.home.bestModel}</text>
               </>
             )}
           </g>
         );
       })}
-      <text x={RIGHT + 12} y={y(points[last].f1) + 4} fontSize="12.5" fontWeight="700" fill="var(--color-line-3)">{ko.home.f1(score(points[last].f1))}</text>
-      <text x={RIGHT + 12} y={y(points[last].fp_rate) + 4} fontSize="12.5" fill="var(--color-dim)">{ko.home.fp(score(points[last].fp_rate))}</text>
+      <text x={RIGHT + 12} y={y(points[last].f1) + 4} fontSize="12.5" fontWeight="700" fill="var(--color-line-3)">{tx.home.f1(score(points[last].f1))}</text>
+      <text x={RIGHT + 12} y={y(points[last].fp_rate) + 4} fontSize="12.5" fill="var(--color-dim)">{tx.home.fp(score(points[last].fp_rate))}</text>
     </svg>
   );
 }
@@ -58,23 +58,23 @@ export function RoundTrend({ rounds }: { rounds: HomeRounds }) {
   return (
     <section className="card px-6 py-5" data-testid="home-rounds">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 className="text-lg font-black">{rounds.project ? ko.home.roundsTitleProject : ko.home.roundsTitle}</h2>
-        <span className="text-[13.5px] text-dim">{ko.home.roundsLegend}</span>
+        <h2 className="text-lg font-black">{rounds.project ? tx.home.roundsTitleProject : tx.home.roundsTitle}</h2>
+        <span className="text-[13.5px] text-dim">{tx.home.roundsLegend}</span>
       </div>
       <div className="mt-2 grid grid-cols-[minmax(0,1fr)_230px] items-start gap-7">
         <Chart points={rounds.points} best={best} />
         <div className="flex flex-col gap-3.5 pt-2">
           <div>
-            <p className="text-[13px] text-dim">{ko.home.bestModel}</p>
-            <p className="mt-0.5 text-3xl font-black">{best ? roundName(best) : ko.home.noBest}</p>
-            {best && <p className="text-[13px] text-dim">{ko.home.scores(score(best.f1), score(best.fp_rate))}</p>}
+            <p className="text-[13px] text-dim">{tx.home.bestModel}</p>
+            <p className="mt-0.5 text-3xl font-black">{best ? roundName(best) : tx.home.noBest}</p>
+            {best && <p className="text-[13px] text-dim">{tx.home.scores(score(best.f1), score(best.fp_rate))}</p>}
           </div>
           <div className="border-t border-line pt-3">
-            <p className="text-[13px] text-dim">{ko.home.lastRound}</p>
-            <p className="mt-0.5 text-[15px] font-bold">{last.promoted ? ko.home.promoted(roundName(last)) : last.promoted === false ? ko.home.notPromoted(roundName(last)) : roundName(last)}</p>
+            <p className="text-[13px] text-dim">{tx.home.lastRound}</p>
+            <p className="mt-0.5 text-[15px] font-bold">{last.promoted ? tx.home.promoted(roundName(last)) : last.promoted === false ? tx.home.notPromoted(roundName(last)) : roundName(last)}</p>
             {why && <p className="mt-1 text-[13px] leading-relaxed text-dim">{why}</p>}
           </div>
-          {last.run_id && <Link href={runHref(last.run_id)} className="text-[13.5px] font-medium underline">{ko.home.seeResult(roundName(last))}</Link>}
+          {last.run_id && <Link href={runHref(last.run_id)} className="text-[13.5px] font-medium underline">{tx.home.seeResult(roundName(last))}</Link>}
         </div>
       </div>
     </section>

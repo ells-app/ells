@@ -1,7 +1,7 @@
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"ok": True, "version": "0.1.0"}
+    assert r.json() == {"ok": True, "version": "0.2.0"}
 
 
 def test_cors_allows_web_origin(client):

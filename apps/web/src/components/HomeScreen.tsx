@@ -16,7 +16,7 @@ import { HomeRunning } from "./HomeRunning";
 import { LinePicture } from "./LinePicture";
 import { PcStatus, useChecks } from "./PcStatus";
 import { RoundTrend } from "./RoundTrend";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 const REFRESH_MS = 30_000;
@@ -92,8 +92,8 @@ export function HomeScreen() {
     <div className="flex h-full flex-col">
       <AppHeader />
       <main className="min-h-0 flex-1 overflow-auto">
-        {error && <p role="alert" className="page-column mt-4 rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{ko.home.loadError(error)}</p>}
-        {!data && !error && <p className="p-8 text-dim">{ko.runsList.runsList3}</p>}
+        {error && <p role="alert" className="page-column mt-4 rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{tx.home.loadError(error)}</p>}
+        {!data && !error && <p className="p-8 text-dim">{tx.runsList.runsList3}</p>}
         {first && <FirstRun checks={checks} onTutorial={tutorial} onExample={startNew} />}
         {data && !first && (
           <div className="page-column flex flex-col gap-5 px-8 py-9" data-testid="home">
@@ -102,9 +102,9 @@ export function HomeScreen() {
                 {live[0] && <HomeRunning key={live[0].id} run={live[0]} others={live.length - 1} templates={templates} now={now} onChange={reload} />}
                 {waiting.length > 0 && (
                   <section className="flex flex-col gap-2.5 rounded-card bg-tint-out text-on-tint-out px-5 py-5" data-testid="home-waiting">
-                    <h2 className="text-[15px] font-bold">{ko.home.waitingTitle(waiting.length)}</h2>
-                    <p className="text-sm leading-relaxed">{waiting[0].status === "waiting_human" ? ko.home.waitingHuman(runTitle(waiting[0])) : ko.home.waitingPaused(runTitle(waiting[0]))}</p>
-                    <Link href={waiting.length > 1 && waiting[0].status !== "waiting_human" ? "/runs" : runHref(waiting[0].id)} className="btn-primary mt-auto self-start" data-testid="home-check">{ko.home.check}</Link>
+                    <h2 className="text-[15px] font-bold">{tx.home.waitingTitle(waiting.length)}</h2>
+                    <p className="text-sm leading-relaxed">{waiting[0].status === "waiting_human" ? tx.home.waitingHuman(runTitle(waiting[0])) : tx.home.waitingPaused(runTitle(waiting[0]))}</p>
+                    <Link href={waiting.length > 1 && waiting[0].status !== "waiting_human" ? "/runs" : runHref(waiting[0].id)} className="btn-primary mt-auto self-start" data-testid="home-check">{tx.home.check}</Link>
                   </section>
                 )}
               </div>
@@ -112,7 +112,7 @@ export function HomeScreen() {
             {rounds && <RoundTrend rounds={rounds} />}
             {tools.length > 0 && (
               <section data-testid="my-tools">
-                <h2 className="text-lg font-black">{ko.team.myTools}</h2>
+                <h2 className="text-lg font-black">{tx.team.myTools}</h2>
                 <ul className="mt-3 flex flex-wrap gap-2.5">
                   {tools.map((tool) => (
                     <li key={tool.graph_id}>
@@ -124,16 +124,16 @@ export function HomeScreen() {
             )}
             <section>
               <div className="flex items-baseline">
-                <h2 className="mr-auto text-lg font-black">{ko.home.continueTitle}</h2>
-                <Link href="/graphs" className="text-[13.5px] underline">{ko.home.allGraphs}</Link>
+                <h2 className="mr-auto text-lg font-black">{tx.home.continueTitle}</h2>
+                <Link href="/graphs" className="text-[13.5px] underline">{tx.home.allGraphs}</Link>
               </div>
               <ul className="mt-3 grid grid-cols-4 gap-3.5">
                 <li className="flex flex-col gap-2.5 rounded-card bg-tint-pass text-on-tint-pass px-4 py-4">
-                  <span className="text-[15px] font-bold">{ko.home.newGraph}</span>
-                  <span className="text-[12.5px] leading-relaxed">{ko.home.newGraphWhat}</span>
+                  <span className="text-[15px] font-bold">{tx.home.newGraph}</span>
+                  <span className="text-[12.5px] leading-relaxed">{tx.home.newGraphWhat}</span>
                   <span className="mt-auto flex gap-3 text-[12.5px]">
-                    <button type="button" className="font-bold underline" data-testid="home-new" onClick={startNew}>{ko.home.make}</button>
-                    <button type="button" className="underline" data-testid="home-tutorial" onClick={tutorial}>{ko.home.tutorial}</button>
+                    <button type="button" className="font-bold underline" data-testid="home-new" onClick={startNew}>{tx.home.make}</button>
+                    <button type="button" className="underline" data-testid="home-tutorial" onClick={tutorial}>{tx.home.tutorial}</button>
                   </span>
                 </li>
                 {recent.map((g) => (
@@ -142,7 +142,7 @@ export function HomeScreen() {
                       <span className="line-clamp-2 text-[15px] font-bold [overflow-wrap:anywhere]">{g.name}</span>
                       {records[g.id] && <LinePicture graph={sectioned(records[g.id], templates)} />}
                       <span className="mt-auto flex justify-between gap-3 text-[12.5px] text-dim">
-                        <span>{ko.graphList.savedOn(fmtDay(g.updated_at))}</span>
+                        <span>{tx.graphList.savedOn(fmtDay(g.updated_at))}</span>
                         <span>{lastResult(g.id, data.runs, data.promoted)}</span>
                       </span>
                     </button>

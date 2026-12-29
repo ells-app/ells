@@ -13,7 +13,7 @@ import { Inspector } from "./Inspector";
 import { StationEditor } from "./StationEditor";
 import { EditBox } from "./EditBox";
 import { GraphTitle, TopBar } from "./TopBar";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** The approval question of a run that is waiting for a person (opens by itself, "나중에" hides it). */
 function ApprovalModal() {
@@ -25,7 +25,7 @@ function ApprovalModal() {
   const setHidden = useRunStore((s) => s.setApprovalHidden);
   const decide = useRunStore((s) => s.decide);
   if (!pending || hidden) return null;
-  const itemText = itemCount > 0 ? ko.editor.approvalModal(itemPos || 1, itemCount, itemLabel ? `, ${itemLabel}` : "") : undefined;
+  const itemText = itemCount > 0 ? tx.editor.approvalModal(itemPos || 1, itemCount, itemLabel ? `, ${itemLabel}` : "") : undefined;
   return <ApprovalPanel key={`${pending.nodeId}-${pending.itemIndex}`} pending={pending} itemText={itemText} onDecide={(d, n) => void decide(d, n)} onClose={() => setHidden(true)} />;
 }
 
@@ -92,7 +92,7 @@ export function Editor() {
       {error && (
         <div role="alert" className="flex items-start gap-3 border-b border-ink bg-tint-out px-4 py-2 text-sm text-on-tint-out">
           <span className="flex-1 whitespace-pre-line">{error}</span>
-          <button type="button" onClick={() => setError(null)} aria-label={ko.editor.editorAriaLabel} className="shrink-0 hover:text-ink">
+          <button type="button" onClick={() => setError(null)} aria-label={tx.editor.editorAriaLabel} className="shrink-0 hover:text-ink">
             ×
           </button>
         </div>
@@ -101,7 +101,7 @@ export function Editor() {
         <main className="relative flex min-w-0 flex-1 flex-col">
           {status !== "ready" && <GraphTitle />}
           <div className="relative min-h-0 flex-1">
-            {status === "loading" && <p className="p-6 text-dim">{ko.editor.editor}</p>}
+            {status === "loading" && <p className="p-6 text-dim">{tx.editor.editor}</p>}
             {/* key: a freshly loaded graph remounts the canvas so the view fits it */}
             {status === "ready" && <Canvas key={loadToken} />}
           </div>

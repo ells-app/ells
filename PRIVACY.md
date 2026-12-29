@@ -25,6 +25,7 @@ Keys you enter are stored only in a settings file (`.env`) on your PC and are no
 
 - **Text you have an AI work on**, including what you attach, goes to the AI company you choose and falls under that company's privacy policy. Ollama processes it on your PC.
 - **Testing an API key** sends one very small request to that company.
+- **Check for updates** in the settings asks GitHub for the newest version, only when you click it. GitHub may then keep access logs such as your IP address.
 - **Downloading a model** in the app asks Ollama to fetch it from Ollama's servers.
 - **The AI tools you connect** (Claude Code, Codex CLI, Gemini CLI, Ollama) are separate programs. What they collect themselves is set by their makers.
 

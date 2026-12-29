@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>ells</title>
@@ -22,13 +22,21 @@
     <rect x="20" y="20" width="8" height="8" rx="2" fill="var(--mark)"/>
   </svg>
   <strong>ells</strong>
-  <p id="state" role="status">켜는 중이에요.</p>
+  <p id="state" role="status">Starting.</p>
 </main>
 <script>
+  // The engine is not up yet, so the saved choice cannot be asked: this page follows the Windows language.
+  var korean = /^ko/i.test(navigator.language || "");
+  var state = document.getElementById("state");
+  if (korean) {
+    document.documentElement.lang = "ko";
+    state.textContent = "켜는 중이에요.";
+  }
   // Called by the window when the engine does not come up.
   function failed() {
-    document.getElementById("state").textContent =
-      "켜지 못했어요. 창을 닫고 다시 켜 주세요. 계속되면 %APPDATA%\\ells\\logs 폴더의 기록을 확인해 주세요.";
+    state.textContent = korean
+      ? "켜지 못했어요. 창을 닫고 다시 켜 주세요. 계속되면 %APPDATA%\\ells\\logs 폴더의 기록을 확인해 주세요."
+      : "Could not start. Close the window and open it again. If it keeps happening, check the records in %APPDATA%\\ells\\logs.";
   }
 </script>
 </body>

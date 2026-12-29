@@ -1,0 +1,145 @@
+{
+  "name": "Paper summary team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Put in paper",
+      "config": {
+        "kind": "file"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "core",
+      "type": "session",
+      "label": "Key points",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the paper and set out the research question, method, key results and limits. Do not write anything that is not in the paper. If a 'what is missing' note comes in, add that part and set it out again."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "plain",
+      "type": "session",
+      "label": "Say it plainly",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Rewrite the key points in words a high school student can read. Explain each technical term in one line the first time it appears."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "check",
+      "type": "session",
+      "label": "Check what is missing",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Compare the original paper with the plain summary and see whether anything is missing or wrong. If nothing needs fixing, set ok to true.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "missing": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "missing"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Output",
+      "config": {
+        "title": "Paper summary"
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_core",
+      "source": "input",
+      "target": "core",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_core_plain",
+      "source": "core",
+      "target": "plain",
+      "type": "handoff",
+      "config": {
+        "as": "key points"
+      }
+    },
+    {
+      "id": "e_plain_check",
+      "source": "plain",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "summary"
+      }
+    },
+    {
+      "id": "e_input_check",
+      "source": "input",
+      "target": "check",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_check_core",
+      "source": "check",
+      "target": "core",
+      "type": "loop",
+      "config": {
+        "as": "what is missing",
+        "condition": "ok == false",
+        "max_iterations": 2,
+        "mode": "field",
+        "field": "missing"
+      }
+    },
+    {
+      "id": "e_plain_output",
+      "source": "plain",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

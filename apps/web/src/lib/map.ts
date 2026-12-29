@@ -3,7 +3,7 @@ import { CARD, cardRect, routeCards } from "./cards";
 import { NODE_WIDTH, STATION_Y } from "./catalog";
 import { inputAliases, plain, portLabels, portName } from "./names";
 import { around, badgeSpot, labelSide, rectsOverlap, routeEdges, roundedPath, type Point, type Rect, type Side } from "./route";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type MapNode = {
   id: string;
@@ -47,12 +47,12 @@ export function conditionText(condition: string): string {
   const flag = condition.trim().match(/^([\w.]+)\s*==\s*(true|false)$/);
   if (flag) {
     const what = flag[1] === "ok" ? "" : `${portName(flag[1])} `;
-    return `${what}${flag[2] === "true" ? ko.map.conditionText : ko.map.conditionText2}`;
+    return `${what}${flag[2] === "true" ? tx.map.conditionText : tx.map.conditionText2}`;
   }
   const m = condition.trim().match(/^([\p{L}\p{N}_.]+)\s*(<=|>=|<|>)\s*(-?\d+(?:\.\d+)?)$/u);
   if (!m) return plain(condition.trim());
-  const word = { "<": ko.map.conditionText3, "<=": ko.map.conditionText4, ">": ko.map.conditionText5, ">=": ko.map.conditionText6 }[m[2] as "<" | "<=" | ">" | ">="];
-  return m[1] === "score" || m[1] === ko.map.conditionText7 ? ko.map.conditionText8(m[3], word) : ko.map.conditionText9(plain(portName(m[1])), m[3], word);
+  const word = { "<": tx.map.conditionText3, "<=": tx.map.conditionText4, ">": tx.map.conditionText5, ">=": tx.map.conditionText6 }[m[2] as "<" | "<=" | ">" | ">="];
+  return m[1] === "score" || m[1] === tx.map.conditionText7 ? tx.map.conditionText8(m[3], word) : tx.map.conditionText9(plain(portName(m[1])), m[3], word);
 }
 
 export function badgeText(edge: MapEdge): string {
@@ -61,8 +61,8 @@ export function badgeText(edge: MapEdge): string {
   if (edge.data?.kind !== "loop") return condition;
   const name = String((config.mode === "field" ? config.field : config.as) ?? "").trim();
   const carried = name ? portName(name) : "";
-  const max = typeof config.max_iterations === "number" ? ko.map.badgeText(config.max_iterations) : ko.map.badgeText2;
-  if (!condition) return carried ? `${carried}, ${max}` : ko.map.badgeText3(max);
+  const max = typeof config.max_iterations === "number" ? tx.map.badgeText(config.max_iterations) : tx.map.badgeText2;
+  if (!condition) return carried ? `${carried}, ${max}` : tx.map.badgeText3(max);
   return `${condition}${carried ? ` ${carried}` : ""}, ${max}`;
 }
 
@@ -71,7 +71,7 @@ export const textWidth = (text: string, size: number) => [...text].reduce((w, c)
 export const LABEL_WIDTH = 168;
 
 export function labelSize(label: string, hasDetail: boolean): { width: number; height: number } {
-  const full = textWidth(label || ko.map.labelSize, 13.5);
+  const full = textWidth(label || tx.map.labelSize, 13.5);
   const lines = full > LABEL_WIDTH ? 2 : 1;
   return { width: Math.min(LABEL_WIDTH, Math.max(full, hasDetail ? 90 : 0)), height: lines * 18 + (hasDetail ? 17 : 0) };
 }

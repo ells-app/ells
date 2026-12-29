@@ -26,10 +26,10 @@ import { toPoint } from "@/lib/cardPlaces";
 import { connectError, reaches } from "@/lib/connect";
 import { useViewStore } from "./viewStore";
 import { rememberOpened } from "@/lib/graphList";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const STORAGE_KEY = "agentloom.graphId";
-const DEFAULT_NAME = ko.graphStore.defaultName;
+const DEFAULT_NAME = tx.graphStore.defaultName;
 const VALIDATE_DEBOUNCE_MS = 500;
 const DEFAULT_MAX_ITERATIONS = 3;
 

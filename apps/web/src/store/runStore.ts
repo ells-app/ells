@@ -14,7 +14,7 @@ import {
 } from "@/lib/runEvents";
 import { useGraphStore } from "./graphStore";
 import { useViewStore } from "./viewStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 type RunState = {
   run: RunView | null;
@@ -94,7 +94,7 @@ export const useRunStore = create<RunState>((set, get) => {
     if (!cur) return;
     const next = applyRunEvent(cur, ev);
     if (next !== cur) set({ run: next });
-    if (ev.type === "checkpoint_saved") notify(ko.runStore.useRunStore);
+    if (ev.type === "checkpoint_saved") notify(tx.runStore.useRunStore);
     if (ev.type === "waiting_human") set({ approvalHidden: false });
     if (/^(node_|run_|item_|human_|waiting_)/.test(ev.type)) refreshSoon(cur.runId, gen);
     if (isTerminal(next.status)) {
@@ -175,14 +175,14 @@ export const useRunStore = create<RunState>((set, get) => {
       g.setError(null);
       useViewStore.setState({ fresh: [] }); // a run was asked for: whatever is missing is said now
       try {
-        if (g.nodes.length === 0) return g.setError(ko.runStore.useRunStore2);
+        if (g.nodes.length === 0) return g.setError(tx.runStore.useRunStore2);
         // Ask the engine about the graph as it is now (a pending debounce must not hide a fresh error).
         await useGraphStore.getState().validateNow();
         const { issues, validation } = useGraphStore.getState();
         const errors = issues.filter((i) => i.level === "error");
         if (validation === "done" && errors.length > 0) {
           const shown = errors.slice(0, 3).map((i) => `- ${i.message}`).join("\n");
-          return g.setError(ko.runStore.useRunStore3(errors.length, shown, errors.length > 3 ? "\n…" : ""));
+          return g.setError(tx.runStore.useRunStore3(errors.length, shown, errors.length > 3 ? "\n…" : ""));
         }
         // Save first: the engine runs a stored version, and that version is what the run records.
         const s = useGraphStore.getState();
@@ -199,7 +199,7 @@ export const useRunStore = create<RunState>((set, get) => {
       } catch (e) {
         if (e instanceof ApiError && e.status === 422) {
           const issues = ((e.detail as { issues?: { message: string }[] } | undefined)?.issues ?? []).slice(0, 3);
-          g.setError(ko.runStore.useRunStore4(issues.map((i) => `- ${i.message}`).join("\n")));
+          g.setError(tx.runStore.useRunStore4(issues.map((i) => `- ${i.message}`).join("\n")));
         } else {
           g.setError(e instanceof Error ? e.message : String(e));
         }
@@ -225,7 +225,7 @@ export const useRunStore = create<RunState>((set, get) => {
       if (!cur || isTerminal(cur.status)) return;
       try {
         await api.pauseRun(cur.runId);
-        notify(ko.runStore.useRunStore5);
+        notify(tx.runStore.useRunStore5);
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 409)) fail(e);
       }
@@ -238,7 +238,7 @@ export const useRunStore = create<RunState>((set, get) => {
       if (run.status === "paused_budget" && info) {
         const c: { max_calls?: number | null; max_tokens?: number | null; max_cost_usd?: number | null } = info.config ?? {};
         const limited = [c.max_calls, c.max_tokens, c.max_cost_usd].some((v) => v != null);
-        if (limited && window.confirm(ko.runStore.useRunStore6)) {
+        if (limited && window.confirm(tx.runStore.useRunStore6)) {
           budgets = {
             ...(c.max_calls != null && { max_calls: c.max_calls * 2 }),
             ...(c.max_tokens != null && { max_tokens: c.max_tokens * 2 }),
@@ -260,8 +260,8 @@ export const useRunStore = create<RunState>((set, get) => {
       try {
         const { result } = await api.checkpointRun(cur.runId);
         // a stopped run is saved at once; a running one right after its current node (the event confirms it)
-        if (result === "saved") notify(ko.runStore.useRunStore);
-        else notify(ko.runStore.useRunStore7);
+        if (result === "saved") notify(tx.runStore.useRunStore);
+        else notify(tx.runStore.useRunStore7);
         void loadDetail(cur.runId, generation);
       } catch (e) {
         fail(e);

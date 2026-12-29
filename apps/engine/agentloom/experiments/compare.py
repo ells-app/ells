@@ -23,7 +23,7 @@ from ..runtime.service import RunService
 from ..storage.graphs import GraphStore
 from ..storage.runs import RunStore
 from ..graph.validate import validate_graph
-from .judge_prompts import JUDGE, RUBRIC, judge_prompt, rubric_prompt
+from .judge_prompts import judge_prompt, judge_system, rubric_prompt, rubric_system
 from .stats import paired_stats
 
 log = logging.getLogger(__name__)
@@ -289,7 +289,7 @@ class CompareService:
                 prompt = judge_prompt(lines, item["input_text"][:TEXT_LIMIT], item[first + "_text"][:TEXT_LIMIT],
                                       item[second + "_text"][:TEXT_LIMIT])
                 reply = await self.call(run_id, "judge", item["index"], n, state["judge_runner"], state["judge_model"],
-                                        JUDGE, prompt, schema, state["params"])
+                                        judge_system(), prompt, schema, state["params"])
                 for key, side in (("first", first), ("second", second)):
                     got = reply.get(key) or {}
                     item[f"scores_{side}"] = {c.name: min(5, max(1, _number((got.get("scores") or {}).get(c.name)))) for c in rubric}
@@ -331,7 +331,7 @@ class CompareService:
         self.runs.set_status(run_id, "running")
         ok = False
         try:
-            reply = await self.call(run_id, "rubric", 0, 0, runner_name, model, RUBRIC, rubric_prompt(body.name, roles), schema, req.params)
+            reply = await self.call(run_id, "rubric", 0, 0, runner_name, model, rubric_system(), rubric_prompt(body.name, roles), schema, req.params)
             ok = True
         finally:
             self.runs.set_status(run_id, "completed" if ok else "failed")

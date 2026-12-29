@@ -1,4 +1,4 @@
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** What a station's prompt will look like: the engine's template rule (runtime/render.py), with long values folded. */
 
@@ -6,10 +6,10 @@ export const LONG_VALUE = 120;
 
 export type PreviewInput = { name: string; label: string; value?: string };
 
-const fold = (label: string, value: string) => (value.length > LONG_VALUE ? ko.preview.fold(label, value.length.toLocaleString("ko-KR")) : value);
+const fold = (label: string, value: string) => (value.length > LONG_VALUE ? tx.preview.fold(label, value.length.toLocaleString(tx.locale)) : value);
 
 /** A value nobody has yet says whose result will stand there. */
-const stand = (input: PreviewInput) => (input.value === undefined ? ko.preview.stand(input.label) : fold(input.label, input.value));
+const stand = (input: PreviewInput) => (input.value === undefined ? tx.preview.stand(input.label) : fold(input.label, input.value));
 
 export function fillTemplate(template: string, inputs: PreviewInput[]): string {
   const by = new Map(inputs.map((i) => [i.name, i]));

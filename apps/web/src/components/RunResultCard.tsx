@@ -6,7 +6,7 @@ import { f4, pct, sf4 } from "@/lib/stage";
 import { activeMs, runResult, type MetricLine } from "@/lib/summary";
 import { plain } from "@/lib/names";
 import { runVerdict, shortWarning } from "@/lib/verdict";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const value = (m: MetricLine, v: number | null) => (m.percent ? pct(v) : f4(v));
 const signed = (m: MetricLine, v: number) => (m.percent ? `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}p` : sf4(v));
@@ -22,7 +22,7 @@ function IntervalBar({ m, delta }: { m: MetricLine; delta: number }) {
   // Tinted: what passes the rule; without a rule, the direction that is better.
   const edge = x(m.limit ?? 0);
   return (
-    <svg viewBox="0 0 300 34" className="mt-3 w-full" role="img" aria-label={ko.runResultCard.intervalBarAriaLabel2(signed(m, delta), m.ci ? ko.runResultCard.intervalBarAriaLabel(signed(m, low), signed(m, high)) : "")}>
+    <svg viewBox="0 0 300 34" className="mt-3 w-full" role="img" aria-label={tx.runResultCard.intervalBarAriaLabel2(signed(m, delta), m.ci ? tx.runResultCard.intervalBarAriaLabel(signed(m, low), signed(m, high)) : "")}>
       <rect x={m.better === "up" ? edge : 6} y={5} width={m.better === "up" ? 294 - edge : edge - 6} height={24} fill="var(--color-tint-pass)" stroke="var(--color-line-3)" strokeOpacity={0.45} />
       <line x1={6} y1={17} x2={294} y2={17} stroke="var(--color-line)" />
       <line x1={150} y1={3} x2={150} y2={31} stroke="var(--color-ink)" strokeOpacity={0.5} />
@@ -49,14 +49,14 @@ export function RunResultCard({ detail, kinds }: { detail: RunDetail; kinds: Rec
           <div className="mt-2.5 text-[14px] leading-6 text-dim" data-testid="result-warnings">
             {shortWarning(result.warnings).map((line) => <p key={line}>{line}</p>)}
             <details className="mt-1">
-              <summary className="cursor-pointer text-[13px] underline">{ko.runResultCard.runResultCard}</summary>
+              <summary className="cursor-pointer text-[13px] underline">{tx.runResultCard.runResultCard}</summary>
               <ul className="mt-1">{result.warnings.map((w) => <li key={w} className="mt-1">{plain(w)}</li>)}</ul>
             </details>
           </div>
         )}
-        <p className="mt-4 text-[13.5px] text-dim" data-testid="result-times" title={ko.runResultCard.runResultCardTitle}>{ko.runResultCard.runResultCard2}{" "}<b className="text-ink">{fmtDuration(active)}</b>{ko.runResultCard.runResultCard4(detail.calls, detail.cost_usd ? ko.runResultCard.runResultCard3(fmtCost(detail.cost_usd)) : "")}
+        <p className="mt-4 text-[13.5px] text-dim" data-testid="result-times" title={tx.runResultCard.runResultCardTitle}>{tx.runResultCard.runResultCard2}{" "}<b className="text-ink">{fmtDuration(active)}</b>{tx.runResultCard.runResultCard4(detail.calls, detail.cost_usd ? tx.runResultCard.runResultCard3(fmtCost(detail.cost_usd)) : "")}
         </p>
-        <p className="text-[13.5px] text-dim">{ko.runResultCard.runResultCard5(fmtTime(detail.started_at), fmtDuration(elapsed))}</p>
+        <p className="text-[13.5px] text-dim">{tx.runResultCard.runResultCard5(fmtTime(detail.started_at), fmtDuration(elapsed))}</p>
       </div>
       {result && result.metrics.length > 0 && (
         <div className="grid flex-[999_1_600px] grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4" data-testid="result-metrics">
@@ -65,14 +65,14 @@ export function RunResultCard({ detail, kinds }: { detail: RunDetail; kinds: Rec
             const delta = known ? (m.after as number) - (m.before as number) : 0;
             return (
               <div key={m.key} className="card p-6">
-                <h3 className="text-[14px] text-dim">{ko.runResultCard.runResultCard6(m.label)}</h3>
+                <h3 className="text-[14px] text-dim">{tx.runResultCard.runResultCard6(m.label)}</h3>
                 <p className="mt-1 text-[26px] font-black">{known ? signed(m, delta) : "-"}</p>
-                <p className="text-[14px]">{ko.runResultCard.runResultCard7(value(m, m.before))}<b>{value(m, m.after)}</b></p>
+                <p className="text-[14px]">{tx.runResultCard.runResultCard7(value(m, m.before))}<b>{value(m, m.after)}</b></p>
                 {known && <IntervalBar m={m} delta={delta} />}
-                <p className="mt-2 text-xs leading-5 text-dim" title={m.ci ? ko.runResultCard.runResultCardTitle2(signed(m, m.ci[0]), signed(m, m.ci[1])) : ko.runResultCard.runResultCardTitle3}>
+                <p className="mt-2 text-xs leading-5 text-dim" title={m.ci ? tx.runResultCard.runResultCardTitle2(signed(m, m.ci[0]), signed(m, m.ci[1])) : tx.runResultCard.runResultCardTitle3}>
                   {m.limit === null
-                    ? ko.runResultCard.runResultCard8
-                    : ko.runResultCard.runResultCard11(limitText(m, m.limit), m.better === "up" ? ko.runResultCard.runResultCard9 : ko.runResultCard.runResultCard10)}
+                    ? tx.runResultCard.runResultCard8
+                    : tx.runResultCard.runResultCard11(limitText(m, m.limit), m.better === "up" ? tx.runResultCard.runResultCard9 : tx.runResultCard.runResultCard10)}
                 </p>
               </div>
             );

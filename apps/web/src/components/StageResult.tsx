@@ -4,7 +4,7 @@ import { plain } from "@/lib/names";
 import { josa, particle } from "@/lib/josa";
 import type { NodeRunOut } from "@/lib/convert";
 import { agreementRows, evalHeadline, evalView, f4, lossPath, lossPoints, pct, pp, promoteView, sciRows, sciTypeRows, sf4, VERDICT_TEXT } from "@/lib/stage";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const W = 360;
 const H = 90;
@@ -19,25 +19,25 @@ function TrainResult({ out }: { out: Record<string, unknown> }) {
   const final = typeof out.final_loss === "number" ? out.final_loss : null;
   return (
     <div data-testid="train-result" className="flex flex-col gap-2">
-      <div className="text-xs text-dim">{ko.stageResult.trainResult2(points.length, final !== null ? ko.stageResult.trainResult(final.toFixed(4)) : "")}</div>
+      <div className="text-xs text-dim">{tx.stageResult.trainResult2(points.length, final !== null ? tx.stageResult.trainResult(final.toFixed(4)) : "")}</div>
       {points.length > 0 ? (
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-field border border-line bg-bg" role="img" aria-label={ko.stageResult.trainResultAriaLabel} data-testid="loss-curve">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-field border border-line bg-bg" role="img" aria-label={tx.stageResult.trainResultAriaLabel} data-testid="loss-curve">
           <path d={lossPath(points, W, H)} fill="none" stroke="var(--color-line-2)" strokeWidth="2" />
           {points.map((p, i) => (
-            <title key={i}>{ko.stageResult.trainResult3(p.step, p.loss)}</title>
+            <title key={i}>{tx.stageResult.trainResult3(p.step, p.loss)}</title>
           ))}
         </svg>
       ) : (
-        <p className="text-xs text-dim">{ko.stageResult.trainResult4}</p>
+        <p className="text-xs text-dim">{tx.stageResult.trainResult4}</p>
       )}
       <dl className="grid grid-cols-[5rem_1fr] gap-x-2 gap-y-1 text-xs text-dim">
-        <dt>{ko.stageResult.trainResult5}</dt><dd>{ko.stageResult.trainResult6(String(out.examples ?? "-"))}</dd>
-        <dt>{ko.stageResult.trainResult7}</dt><dd className="break-all">{str(out.adapter) || "-"}</dd>
-        <dt>GGUF</dt><dd className="break-all">{str(out.gguf) || ko.stageResult.trainResult8}</dd>
-        <dt>{ko.stageResult.trainResult9}</dt><dd className="break-all">{str(out.log) || "-"}</dd>
+        <dt>{tx.stageResult.trainResult5}</dt><dd>{tx.stageResult.trainResult6(String(out.examples ?? "-"))}</dd>
+        <dt>{tx.stageResult.trainResult7}</dt><dd className="break-all">{str(out.adapter) || "-"}</dd>
+        <dt>GGUF</dt><dd className="break-all">{str(out.gguf) || tx.stageResult.trainResult8}</dd>
+        <dt>{tx.stageResult.trainResult9}</dt><dd className="break-all">{str(out.log) || "-"}</dd>
         {Array.isArray(out.unloaded_models) && out.unloaded_models.length > 0 && (
           <>
-            <dt>{ko.stageResult.trainResult10}</dt><dd>{ko.stageResult.trainResult11((out.unloaded_models as string[]).join(", "))}</dd>
+            <dt>{tx.stageResult.trainResult10}</dt><dd>{tx.stageResult.trainResult11((out.unloaded_models as string[]).join(", "))}</dd>
           </>
         )}
       </dl>
@@ -49,8 +49,8 @@ function RegisterResult({ out }: { out: Record<string, unknown> }) {
   const name = str(out.model);
   return (
     <div data-testid="register-result" className="flex flex-col gap-1 text-xs">
-      <div>{ko.stageResult.registerResult}{" "}<span className=" text-ink">{name}</span>{ko.stageResult.registerResult2(particle(name, "을/를"))}<span className="">{str(out.base_model)}</span>{" "}{ko.stageResult.registerResult3}</div>
-      <div className="text-dim">{ko.stageResult.registerResult4}{" "}<code className="rounded bg-bg px-1 py-0.5">ollama run {name}</code>{" "}{ko.stageResult.registerResult5}</div>
+      <div>{tx.stageResult.registerResult}{" "}<span className=" text-ink">{name}</span>{tx.stageResult.registerResult2(particle(name, "을/를"))}<span className="">{str(out.base_model)}</span>{" "}{tx.stageResult.registerResult3}</div>
+      <div className="text-dim">{tx.stageResult.registerResult4}{" "}<code className="rounded bg-bg px-1 py-0.5">ollama run {name}</code>{" "}{tx.stageResult.registerResult5}</div>
       <div className="break-all text-xs text-dim">Modelfile: {str(out.modelfile)}</div>
     </div>
   );
@@ -62,10 +62,10 @@ function Agreement({ out }: { out: unknown }) {
   if (rows.length === 0) return null;
   return (
     <div data-testid="eval-agreement" className="flex flex-col gap-1 text-xs">
-      <div className="text-dim">{ko.stageResult.agreement}</div>
+      <div className="text-dim">{tx.stageResult.agreement}</div>
       {rows.map((r) => (
         <details key={r.model}>
-          <summary className="cursor-pointer text-xs">{ko.stageResult.agreement2(r.model, pct(r.mean), r.differing, r.items)}</summary>
+          <summary className="cursor-pointer text-xs">{tx.stageResult.agreement2(r.model, pct(r.mean), r.differing, r.items)}</summary>
           <ul className="max-h-40 overflow-auto pl-4 text-xs text-dim">
             {r.unstable.map((u) => <li key={u.item} className="break-all">{u.item}: {pct(u.rate)}</li>)}
           </ul>
@@ -84,10 +84,10 @@ function SciResult({ out }: { out: unknown }) {
   const o = out as { dev?: { sha256?: string; items_total?: number; items_used?: number; clean_items?: number } };
   return (
     <div data-testid="sci-result" className="flex flex-col gap-2">
-      <div className="text-xs text-dim">{ko.stageResult.sciResult(o.dev?.items_used ?? v.n, o.dev?.clean_items ?? "?")}</div>
+      <div className="text-xs text-dim">{tx.stageResult.sciResult(o.dev?.items_used ?? v.n, o.dev?.clean_items ?? "?")}</div>
       <table className="w-full border-collapse tabular-nums text-xs">
         <thead>
-          <tr className="text-left text-dim"><th className="py-0.5 font-normal">{ko.stageResult.sciResult2}</th><th className="font-normal" title={v.baseline}>{ko.stageResult.sciResult3}</th><th className="font-normal" title={v.model}>{ko.stageResult.sciResult4}</th><th className="font-normal">{ko.stageResult.sciResult5}</th></tr>
+          <tr className="text-left text-dim"><th className="py-0.5 font-normal">{tx.stageResult.sciResult2}</th><th className="font-normal" title={v.baseline}>{tx.stageResult.sciResult3}</th><th className="font-normal" title={v.model}>{tx.stageResult.sciResult4}</th><th className="font-normal">{tx.stageResult.sciResult5}</th></tr>
         </thead>
         <tbody>
           {rows.map((r) => {
@@ -101,12 +101,12 @@ function SciResult({ out }: { out: unknown }) {
         </tbody>
       </table>
       {v.ciLow !== null && v.ciHigh !== null && (
-        <div className="text-xs text-dim" data-testid="sci-ci">{ko.stageResult.sciResult6(sf4(v.ciLow), sf4(v.ciHigh), VERDICT_TEXT[v.verdict] ?? v.verdict)}</div>
+        <div className="text-xs text-dim" data-testid="sci-ci">{tx.stageResult.sciResult6(sf4(v.ciLow), sf4(v.ciHigh), VERDICT_TEXT[v.verdict] ?? v.verdict)}</div>
       )}
       <Agreement out={out} />
       {types.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-xs text-dim">{ko.stageResult.sciResult7}</summary>
+          <summary className="cursor-pointer text-xs text-dim">{tx.stageResult.sciResult7}</summary>
           <table className="mt-1 w-full border-collapse text-xs" data-testid="sci-types">
             <tbody>
               {types.map((t) => (
@@ -114,7 +114,7 @@ function SciResult({ out }: { out: unknown }) {
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-xs text-dim">{ko.stageResult.sciResult8}</p>
+          <p className="mt-1 text-xs text-dim">{tx.stageResult.sciResult8}</p>
         </details>
       )}
       {v.warnings.map((w, i) => (
@@ -130,21 +130,21 @@ function PromoteResult({ out }: { out: unknown }) {
   return (
     <div data-testid="promote-result" className="flex flex-col gap-1 text-xs">
       <div className={`font-semibold ${v.promote ? "text-ink" : "text-ink"}`} data-testid="promote-decision">
-        {v.promote ? ko.stageResult.promoteResult(josa(String(v.model), "이/가")) : ko.stageResult.promoteResult2(josa(String(v.baseline), "을/를"))}
+        {v.promote ? tx.stageResult.promoteResult(josa(String(v.model), "이/가")) : tx.stageResult.promoteResult2(josa(String(v.baseline), "을/를"))}
       </div>
       <ul className="list-disc pl-4 text-xs">
         {v.reasons.map((r, i) => <li key={i}>{plain(r)}</li>)}
       </ul>
       {v.intervals.length > 0 && (
         <div className="text-xs text-dim" data-testid="promote-ci">
-          {v.intervals.map((i) => <div key={i.metric}>{ko.stageResult.promoteResult3(plain(i.metric), sf4(i.low), sf4(i.high))}</div>)}
+          {v.intervals.map((i) => <div key={i.metric}>{tx.stageResult.promoteResult3(plain(i.metric), sf4(i.low), sf4(i.high))}</div>)}
         </div>
       )}
       {v.warnings.map((w, i) => (
         <p key={i} className="rounded-field border border-line-2 bg-tint-out px-2 py-1 text-on-tint-out" data-testid="promote-warning">{plain(w)}</p>
       ))}
-      {v.relaxed && <div className="text-dim">{ko.stageResult.promoteResult4}</div>}
-      <div className="text-dim">{ko.stageResult.promoteResult5}{" "}<code className="break-all rounded bg-bg px-1 py-0.5">{v.condition}</code></div>
+      {v.relaxed && <div className="text-dim">{tx.stageResult.promoteResult4}</div>}
+      <div className="text-dim">{tx.stageResult.promoteResult5}{" "}<code className="break-all rounded bg-bg px-1 py-0.5">{v.condition}</code></div>
     </div>
   );
 }
@@ -162,11 +162,11 @@ function EvalResult({ out }: { out: unknown }) {
   );
   return (
     <div data-testid="eval-result" className="flex flex-col gap-1">
-      <div className="text-xs text-dim">{ko.stageResult.evalResult(v.n)}</div>
-      {bar(ko.stageResult.evalResult2(v.baseline), v.meanBaseline, "var(--color-dim)", "eval-baseline")}
-      {bar(ko.stageResult.evalResult3(v.model), v.meanModel, "var(--color-line-3)", "eval-model")}
-      <div className="text-xs" data-testid="eval-diff">{ko.stageResult.evalResult4(pp(v.diff))}
-        {v.ciLow !== null && v.ciHigh !== null && <span className="text-dim">{ko.stageResult.evalResult5(pp(v.ciLow), pp(v.ciHigh))}</span>}
+      <div className="text-xs text-dim">{tx.stageResult.evalResult(v.n)}</div>
+      {bar(tx.stageResult.evalResult2(v.baseline), v.meanBaseline, "var(--color-dim)", "eval-baseline")}
+      {bar(tx.stageResult.evalResult3(v.model), v.meanModel, "var(--color-line-3)", "eval-model")}
+      <div className="text-xs" data-testid="eval-diff">{tx.stageResult.evalResult4(pp(v.diff))}
+        {v.ciLow !== null && v.ciHigh !== null && <span className="text-dim">{tx.stageResult.evalResult5(pp(v.ciLow), pp(v.ciHigh))}</span>}
         {v.verdict && <span className="ml-2 text-dim">{VERDICT_TEXT[v.verdict] ?? v.verdict}</span>}
       </div>
       <p className="text-xs">{evalHeadline(v)}</p>
@@ -182,9 +182,9 @@ function ScicheckResult({ out }: { out: Record<string, unknown> }) {
   const calls = typeof out.calls === "number" ? out.calls : 0;
   return (
     <div data-testid="scicheck-result" className="flex flex-col gap-1 text-xs">
-      {calls > 0 && <div className="text-dim">{ko.stageResult.scicheckResult(calls, String(out.tokens_in ?? 0), String(out.tokens_out ?? 0))}</div>}
-      <div className="break-all text-xs text-dim">{ko.stageResult.scicheckResult2}{" "}<span className="">{str(out.work) || "-"}</span></div>
-      <div className="break-all text-xs text-dim">{ko.stageResult.scicheckResult3}{" "}<span className="">{str(out.log) || "-"}</span></div>
+      {calls > 0 && <div className="text-dim">{tx.stageResult.scicheckResult(calls, String(out.tokens_in ?? 0), String(out.tokens_out ?? 0))}</div>}
+      <div className="break-all text-xs text-dim">{tx.stageResult.scicheckResult2}{" "}<span className="">{str(out.work) || "-"}</span></div>
+      <div className="break-all text-xs text-dim">{tx.stageResult.scicheckResult3}{" "}<span className="">{str(out.log) || "-"}</span></div>
     </div>
   );
 }

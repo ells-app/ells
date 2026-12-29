@@ -1,7 +1,7 @@
 /** What a run ended with, read from its node records. Pure: nothing here changes what the engine recorded. */
 import type { NodeRunOut } from "./convert";
 import { evalView, promoteView, sciRows } from "./stage";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /**
  * Time in which a node was actually working: the union of [start, start + duration] of the node runs, so parallel
@@ -68,10 +68,10 @@ export function runResult(runs: NodeRunOut[], kindOf: (nodeId: string) => string
     const ci = obj(obj(evalOut).ci);
     metrics = sci
       .filter((r) => r.key === "f1_strict" || r.key === "clean_fp_rate")
-      .map((r) => ({ key: r.key, label: r.key === "f1_strict" ? "f1" : ko.summary.runResultLabel, before: r.base, after: r.model, ci: interval(ci[r.key]), percent: false, better: r.better, limit: limitOf(r.key) }));
+      .map((r) => ({ key: r.key, label: r.key === "f1_strict" ? "f1" : tx.summary.runResultLabel, before: r.base, after: r.model, ci: interval(ci[r.key]), percent: false, better: r.better, limit: limitOf(r.key) }));
   } else if (scored) {
     const ci = scored.ciLow !== null && scored.ciHigh !== null ? ([scored.ciLow, scored.ciHigh] as [number, number]) : null;
-    metrics = [{ key: "score", label: ko.summary.runResultLabel2, before: scored.meanBaseline, after: scored.meanModel, ci, percent: true, better: "up", limit: limitOf("score") }];
+    metrics = [{ key: "score", label: tx.summary.runResultLabel2, before: scored.meanBaseline, after: scored.meanModel, ci, percent: true, better: "up", limit: limitOf("score") }];
   }
   return {
     verdict: decided ? { promote: decided.promote, model: decided.model, best: decided.best } : null,

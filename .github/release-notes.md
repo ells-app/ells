@@ -9,7 +9,7 @@
 Run this in PowerShell. The value must match `SHA256SUMS.txt`.
 
 ```powershell
-Get-FileHash .\ells-setup-0.1.0.exe -Algorithm SHA256
+Get-FileHash .\ells-setup-0.2.0.exe -Algorithm SHA256
 ```
 
 VirusTotal scan: <!-- upload the installer to https://www.virustotal.com/ and paste the result link -->

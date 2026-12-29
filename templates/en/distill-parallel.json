@@ -1,0 +1,259 @@
+{
+  "name": "Distillation loop with parallel grading (1 student, 2 graders, send back)",
+  "nodes": [
+    {
+      "config": {
+        "glob": "*.md",
+        "path": "data/datasets/papers-en",
+        "shuffle": false,
+        "source": "folder"
+      },
+      "group": "Writing",
+      "id": "ds",
+      "label": "Paper dataset",
+      "type": "dataset",
+      "position": {
+        "x": 0,
+        "y": 200
+      }
+    },
+    {
+      "id": "student",
+      "type": "session",
+      "label": "Student",
+      "group": "Writing",
+      "config": {
+        "runner": "ollama",
+        "model": "",
+        "role": "Read the paper and write a summary and an analysis of scientific errors. When feedback comes, fix those points first and rewrite."
+      },
+      "position": {
+        "x": 240,
+        "y": 200
+      }
+    },
+    {
+      "id": "teacher",
+      "type": "session",
+      "label": "Teacher grading",
+      "group": "Grading",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Compare the answer with the original and score it out of 100. Quote the original sentence as evidence for each mistake.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 480,
+        "y": 200
+      }
+    },
+    {
+      "id": "rule",
+      "type": "session",
+      "label": "Rule grading",
+      "group": "Grading",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "Check that the summary has the research question, method and results, and score it out of 100.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 240,
+        "y": 400
+      }
+    },
+    {
+      "id": "merge",
+      "type": "session",
+      "label": "Combine grades",
+      "group": "Grading",
+      "config": {
+        "runner": "claude_code",
+        "model": "haiku",
+        "role": "Merge the two grading results into a final score and feedback.",
+        "output_format": "json",
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number"
+            },
+            "feedback": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "score",
+            "feedback"
+          ]
+        }
+      },
+      "position": {
+        "x": 720,
+        "y": 200
+      }
+    },
+    {
+      "config": {
+        "message": "Check that this answer may be used as training data, then approve. Once approved, the remaining items of this run pass automatically.",
+        "once_per_run": true
+      },
+      "group": "Check",
+      "id": "approve",
+      "label": "Human approval",
+      "type": "human",
+      "position": {
+        "x": 960,
+        "y": 200
+      }
+    },
+    {
+      "id": "export",
+      "type": "export",
+      "label": "Export",
+      "group": "Check",
+      "config": {
+        "name": "distill",
+        "format": "chat",
+        "source_node": "student",
+        "input_of": "first",
+        "score_node": "merge",
+        "condition": "score >= 85"
+      },
+      "position": {
+        "x": 1200,
+        "y": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_ds_student",
+      "source": "ds",
+      "target": "student",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_ds_teacher",
+      "source": "ds",
+      "target": "teacher",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_ds_rule",
+      "source": "ds",
+      "target": "rule",
+      "type": "handoff",
+      "config": {
+        "as": "paper"
+      }
+    },
+    {
+      "id": "e_student_teacher",
+      "source": "student",
+      "target": "teacher",
+      "type": "parallel",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_student_rule",
+      "source": "student",
+      "target": "rule",
+      "type": "parallel",
+      "config": {
+        "as": "answer"
+      }
+    },
+    {
+      "id": "e_teacher_merge",
+      "source": "teacher",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "teacher"
+      }
+    },
+    {
+      "id": "e_rule_merge",
+      "source": "rule",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "rule"
+      }
+    },
+    {
+      "id": "e_merge_student",
+      "source": "merge",
+      "target": "student",
+      "type": "loop",
+      "config": {
+        "as": "feedback",
+        "mode": "field",
+        "field": "feedback",
+        "condition": "score < 85",
+        "max_iterations": 5
+      }
+    },
+    {
+      "id": "e_merge_approve",
+      "source": "merge",
+      "target": "approve",
+      "type": "handoff",
+      "config": {
+        "as": "grade",
+        "condition": "score >= 85",
+        "required": true
+      }
+    },
+    {
+      "id": "e_approve_export",
+      "source": "approve",
+      "target": "export",
+      "type": "handoff",
+      "config": {
+        "as": "approved"
+      }
+    }
+  ]
+}

@@ -10,13 +10,13 @@ import { portName } from "@/lib/names";
 import { outputFields } from "@/lib/stationCards";
 import { useGraphStore } from "@/store/graphStore";
 import { useViewStore } from "@/store/viewStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const title = "mb-1 block text-[13px] font-bold";
 
 /** "다음으로 보낼 곳": the lines out of this station, and a list to add one without dragging. */
 function Outgoing({ node }: { node: AgentNode }) {
-  const nodes = useGraphStore(useShallow((s) => s.nodes.map((n) => `${n.id}\u0000${n.data.label || ko.nextStations.outgoing}`)));
+  const nodes = useGraphStore(useShallow((s) => s.nodes.map((n) => `${n.id}\u0000${n.data.label || tx.nextStations.outgoing}`)));
   const lines = useGraphStore(useShallow((s) => s.edges.filter((e) => e.source === node.id).map((e) => `${e.id}\u0000${e.target}\u0000${e.data?.kind ?? ""}`)));
   const [error, setError] = useState<string | null>(null);
   const names = new Map(nodes.map((n) => n.split("\u0000") as [string, string]));
@@ -37,19 +37,19 @@ function Outgoing({ node }: { node: AgentNode }) {
 
   return (
     <div className="mt-3" data-testid="next-stations">
-      <span className={title}>{ko.nextStations.outgoing2}</span>
+      <span className={title}>{tx.nextStations.outgoing2}</span>
       {lines.map((line) => {
         const [id, target, kind] = line.split("\u0000");
         return (
           <div key={id} className="flex min-h-8 items-center gap-2 text-[13.5px]" data-testid="next-line">
-            <span className="min-w-0 flex-1 truncate">{names.get(target)}{kind === "loop" ? ko.nextStations.outgoing3 : ""}</span>
-            <button type="button" className="text-[13px] text-dim hover:text-ink" aria-label={ko.nextStations.outgoingAriaLabel(names.get(target))} onClick={() => remove(id)}>{ko.nextStations.outgoing4}</button>
+            <span className="min-w-0 flex-1 truncate">{names.get(target)}{kind === "loop" ? tx.nextStations.outgoing3 : ""}</span>
+            <button type="button" className="text-[13px] text-dim hover:text-ink" aria-label={tx.nextStations.outgoingAriaLabel(names.get(target))} onClick={() => remove(id)}>{tx.nextStations.outgoing4}</button>
           </div>
         );
       })}
-      {!lines.length && <p className="text-[12.5px] text-dim">{ko.nextStations.outgoing5}</p>}
-      <select className="field mt-1" aria-label={ko.nextStations.outgoingAriaLabel2} data-testid="add-connection" value="" onChange={(e) => e.target.value && connect(e.target.value)}>
-        <option value="">{ko.nextStations.outgoingAriaLabel2}</option>
+      {!lines.length && <p className="text-[12.5px] text-dim">{tx.nextStations.outgoing5}</p>}
+      <select className="field mt-1" aria-label={tx.nextStations.outgoingAriaLabel2} data-testid="add-connection" value="" onChange={(e) => e.target.value && connect(e.target.value)}>
+        <option value="">{tx.nextStations.outgoingAriaLabel2}</option>
         {[...names].filter(([id]) => id !== node.id).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
       {error && <p role="alert" className="mt-1.5 text-[13px] text-alert" data-testid="connect-error">{error}</p>}
@@ -59,7 +59,7 @@ function Outgoing({ node }: { node: AgentNode }) {
 
 /** "결과가 부족하면 되돌리기": one sentence instead of a condition expression. */
 function GoBack({ node }: { node: AgentNode }) {
-  const targets = useGraphStore(useShallow((s) => backTargets(s.nodes, s.edges, node.id).map((n) => `${n.id}\u0000${n.data.label || ko.nextStations.outgoing}`)));
+  const targets = useGraphStore(useShallow((s) => backTargets(s.nodes, s.edges, node.id).map((n) => `${n.id}\u0000${n.data.label || tx.nextStations.outgoing}`)));
   const [open, setOpen] = useState(false);
   const [to, setTo] = useState("");
   const [field, setField] = useState("score");
@@ -73,23 +73,23 @@ function GoBack({ node }: { node: AgentNode }) {
   const chosen = options.some(([id]) => id === to) ? to : (options[0]?.[0] ?? "");
 
   if (!open) {
-    return <button type="button" className="btn-secondary mt-3 w-full" data-testid="go-back" onClick={() => setOpen(true)}>{ko.nextStations.goBack}</button>;
+    return <button type="button" className="btn-secondary mt-3 w-full" data-testid="go-back" onClick={() => setOpen(true)}>{tx.nextStations.goBack}</button>;
   }
   const inline = "rounded-field bg-surface px-2 py-1 text-sm";
   return (
     <div className="mt-3 rounded-field bg-bg p-3 text-[13.5px] leading-loose" data-testid="go-back-form">
       {!options.length ? (
-        <p>{ko.nextStations.goBack2}</p>
+        <p>{tx.nextStations.goBack2}</p>
       ) : (
         <>
-          <select className={inline} aria-label={ko.nextStations.goBackAriaLabel} data-testid="go-back-to" value={chosen} onChange={(e) => setTo(e.target.value)}>
+          <select className={inline} aria-label={tx.nextStations.goBackAriaLabel} data-testid="go-back-to" value={chosen} onChange={(e) => setTo(e.target.value)}>
             {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-          </select>{ko.nextStations.goBack3(particle(options.find(([id]) => id === chosen)?.[1] ?? "", "로/으로"))}
-          <select className={inline} aria-label={ko.nextStations.goBackAriaLabel2} data-testid="go-back-field" value={field} onChange={(e) => setField(e.target.value)}>
+          </select>{tx.nextStations.goBack3(particle(options.find(([id]) => id === chosen)?.[1] ?? "", "로/으로"))}
+          <select className={inline} aria-label={tx.nextStations.goBackAriaLabel2} data-testid="go-back-field" value={field} onChange={(e) => setField(e.target.value)}>
             {fields.map((f) => <option key={f} value={f}>{portName(f)}</option>)}
           </select>{" "}
-          <input type="number" className={`${inline} w-16`} aria-label={ko.nextStations.goBackAriaLabel3} data-testid="go-back-below" value={below} onChange={(e) => setBelow(Number(e.target.value))} />{ko.nextStations.goBack4}{" "}
-          <input type="number" min={1} className={`${inline} w-14`} aria-label={ko.nextStations.goBackAriaLabel4} data-testid="go-back-max" value={max} onChange={(e) => setMax(Math.max(1, Number(e.target.value)))} />{ko.nextStations.goBack5}</>
+          <input type="number" className={`${inline} w-16`} aria-label={tx.nextStations.goBackAriaLabel3} data-testid="go-back-below" value={below} onChange={(e) => setBelow(Number(e.target.value))} />{tx.nextStations.goBack4}{" "}
+          <input type="number" min={1} className={`${inline} w-14`} aria-label={tx.nextStations.goBackAriaLabel4} data-testid="go-back-max" value={max} onChange={(e) => setMax(Math.max(1, Number(e.target.value)))} />{tx.nextStations.goBack5}</>
       )}
       <div className="mt-2 flex gap-2">
         {options.length > 0 && (
@@ -99,9 +99,9 @@ function GoBack({ node }: { node: AgentNode }) {
               const why = useViewStore.getState().notice;
               if (!why) useGraphStore.getState().selectItem({ nodeId: node.id });
               setOpen(false);
-            }}>{ko.nextStations.goBack6}</button>
+            }}>{tx.nextStations.goBack6}</button>
         )}
-        <button type="button" className="btn-quiet" onClick={() => setOpen(false)}>{ko.nextStations.goBack7}</button>
+        <button type="button" className="btn-quiet" onClick={() => setOpen(false)}>{tx.nextStations.goBack7}</button>
       </div>
     </div>
   );

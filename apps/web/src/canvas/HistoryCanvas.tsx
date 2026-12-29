@@ -14,7 +14,7 @@ import { LineEdgeComponent } from "./edges";
 import { StationNames } from "./StationNames";
 import { Station, stationState } from "./Station";
 import { useSubwayMap } from "./useSubwayMap";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type HistoryNodeData = {
   group?: string;
@@ -39,7 +39,7 @@ function HistoryNodeView({ id, data, selected }: NodeProps<Node<HistoryNodeData 
         {data.result ? (
           <div className="truncate text-xs font-bold" data-testid={`node-result-${id}`}>{data.result}</div>
         ) : ran ? (
-          <div className="truncate text-xs text-dim">{STATUS_LABEL[data.status]}{data.passes > 1 && ko.historyCanvas.historyNodeView(data.passes)}</div>
+          <div className="truncate text-xs text-dim">{STATUS_LABEL[data.status]}{data.passes > 1 && tx.historyCanvas.historyNodeView(data.passes)}</div>
         ) : (
           detail && <div className="node-detail truncate text-xs text-dim" title={`${KIND_NAMES[data.kind] ?? data.kind}: ${nodeSubtitle(data.kind, data.config)}`}>{detail}</div>
         )}

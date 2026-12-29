@@ -1,4 +1,4 @@
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** "어떤 역할이야?": example role texts with blanks, and the answer fields that go with each. */
 export const BLANK = "___";
@@ -9,44 +9,44 @@ export type Role = { id: string; name: string; text: (input: string) => string; 
 export const ROLES: Role[] = [
   {
     id: "writer",
-    name: ko.roles.rolesName,
-    text: (x) => ko.roles.rolesText(x),
+    name: tx.roles.rolesName,
+    text: (x) => tx.roles.rolesText(x),
     fields: { answer: "string" },
   },
   {
     id: "grader",
-    name: ko.roles.rolesName2,
-    text: (x) => ko.roles.rolesText2(x),
+    name: tx.roles.rolesName2,
+    text: (x) => tx.roles.rolesText2(x),
     fields: { score: "number", feedback: "string" },
   },
   {
     id: "reviewer",
-    name: ko.roles.rolesName3,
-    text: (x) => ko.roles.rolesText3(x),
+    name: tx.roles.rolesName3,
+    text: (x) => tx.roles.rolesText3(x),
     fields: { errors: "string", score: "number" },
   },
   {
     id: "summarizer",
-    name: ko.roles.rolesName4,
-    text: (x) => ko.roles.rolesText4(x),
+    name: tx.roles.rolesName4,
+    text: (x) => tx.roles.rolesText4(x),
     fields: { summary: "string" },
   },
   {
     id: "classifier",
-    name: ko.roles.rolesName5,
-    text: (x) => ko.roles.rolesText5(x),
+    name: tx.roles.rolesName5,
+    text: (x) => tx.roles.rolesText5(x),
     fields: { category: "string", reason: "string" },
   },
   {
     id: "quizzer",
-    name: ko.roles.rolesName6,
-    text: (x) => ko.roles.rolesText6(x),
+    name: tx.roles.rolesName6,
+    text: (x) => tx.roles.rolesText6(x),
     fields: { question: "string", answer: "string" },
   },
   {
     id: "rule",
-    name: ko.roles.rolesName7,
-    text: (x) => ko.roles.rolesText7(x),
+    name: tx.roles.rolesName7,
+    text: (x) => tx.roles.rolesText7(x),
     fields: { ok: "boolean", reason: "string" },
   },
 ];

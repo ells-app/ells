@@ -7,7 +7,7 @@ import { groupColors, NO_GROUP_COLOR } from "@/lib/map";
 import type { NodeStatus } from "@/lib/runEvents";
 import { lineOrder } from "@/lib/strip";
 import { LineStrip } from "./LineStrip";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** The run as one line, with what each color stands for. A click opens that station's records below. */
 export function RunStrip({ title, day, about, notes, nodes, edges, status, current, onPick }: {
@@ -39,7 +39,7 @@ export function RunStrip({ title, day, about, notes, nodes, edges, status, curre
         <div className="mr-auto flex flex-wrap items-baseline gap-x-4">
           <h1 className="text-[22px] font-black">{title}</h1>
           <p className="text-[13.5px] text-dim" data-testid="run-meta">
-            {day}, {done === stops.length ? ko.runStrip.runStrip(stops.length) : ko.runStrip.runStrip2(stops.length, done)}
+            {day}, {done === stops.length ? tx.runStrip.runStrip(stops.length) : tx.runStrip.runStrip2(stops.length, done)}
           </p>
         </div>
         {[...colors].map(([name, color]) => (

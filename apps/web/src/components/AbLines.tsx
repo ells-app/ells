@@ -7,7 +7,7 @@ import { borrowLayout } from "@/lib/groups";
 import { groupColors, NO_GROUP_COLOR } from "@/lib/map";
 import { lineOrder } from "@/lib/strip";
 import { LineStrip, type StripStop } from "./LineStrip";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 type Flow = { nodes: AgentNode[]; edges: AgentEdge[] };
 
@@ -50,7 +50,7 @@ export function AbLines({ d }: { d: ExperimentDetail }) {
     <div className="mt-4 flex flex-col gap-4" data-testid="ab-lines">
       {([["A", d.a_name, a], ["B", d.b_name, b]] as const).map(([name, label, flow]) => (
         <div key={name} className="grid grid-cols-[40px_minmax(0,1040px)] items-start gap-3">
-          <b className="pt-1 text-[15px] font-black" title={`${label}${d.kind === "aa" && name === "B" ? ko.abLines.abLinesTitle : ""}`}>{name}</b>
+          <b className="pt-1 text-[15px] font-black" title={`${label}${d.kind === "aa" && name === "B" ? tx.abLines.abLinesTitle : ""}`}>{name}</b>
           <div className="overflow-x-auto"><div style={{ minWidth: both.length * 72 }}><LineStrip stops={stopsFor(flow, both, edges)} through /></div></div>
         </div>
       ))}

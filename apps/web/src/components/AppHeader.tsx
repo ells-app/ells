@@ -3,11 +3,11 @@ import type { ReactNode } from "react";
 import { HeaderStatus } from "./HeaderStatus";
 import { Logo } from "./Logo";
 import { ThemeMenu } from "./ThemeMenu";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const MENU = [
-  { key: "graphs", href: "/graphs", label: ko.appHeader.menuLabel },
-  { key: "runs", href: "/runs", label: ko.appHeader.menuLabel2 },
+  { key: "graphs", href: "/graphs", label: tx.appHeader.menuLabel },
+  { key: "runs", href: "/runs", label: tx.appHeader.menuLabel2 },
 ] as const;
 
 /** Every screen: the name, the two places, then what the screen itself shows (status text left, actions right). */

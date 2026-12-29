@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { api, downloadUrl } from "@/lib/api";
 import type { ResultDocument } from "@/lib/convert";
 import { markdownBlocks, inlineParts, withoutTitle, type Block } from "@/lib/markdown";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 function Inline({ text }: { text: string }) {
   return (
@@ -67,9 +67,9 @@ export function Documents({ runId, documents }: { runId: string; documents: Resu
   const item = many ? doc.item_index : undefined;
   const copy = () => void navigator.clipboard.writeText(doc.text).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
   return (
-    <section className="card flex flex-col gap-4 p-6" data-testid="documents" aria-label={ko.team.result}>
+    <section className="card flex flex-col gap-4 p-6" data-testid="documents" aria-label={tx.team.result}>
       {many && (
-        <div className="flex flex-wrap gap-1.5 border-b border-line pb-3" role="tablist" aria-label={ko.team.items}>
+        <div className="flex flex-wrap gap-1.5 border-b border-line pb-3" role="tablist" aria-label={tx.team.items}>
           {documents.map((d, i) => (
             <button key={d.item_index} type="button" role="tab" aria-selected={i === at}
               className={`max-w-56 truncate rounded-field border px-2.5 py-1 text-[13px] ${i === at ? "border-ink font-bold text-ink" : "border-line text-dim hover:text-ink"}`}
@@ -81,10 +81,10 @@ export function Documents({ runId, documents }: { runId: string; documents: Resu
       )}
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="mr-auto text-xl font-black">{doc.title}</h2>
-        <button type="button" className="btn-secondary" data-testid="copy-document" onClick={copy}>{copied ? ko.team.copied : ko.team.copy}</button>
-        <a className="btn-secondary" data-testid="download-md" href={downloadUrl(runId, "md", item)}>{ko.team.saveMd}</a>
-        <a className="btn-secondary" data-testid="download-docx" href={downloadUrl(runId, "docx", item)}>{ko.team.saveDocx}</a>
-        {many && <a className="btn-primary" data-testid="download-all" href={downloadUrl(runId, "docx")}>{ko.team.saveAll(ko.team.count(documents.length))}</a>}
+        <button type="button" className="btn-secondary" data-testid="copy-document" onClick={copy}>{copied ? tx.team.copied : tx.team.copy}</button>
+        <a className="btn-secondary" data-testid="download-md" href={downloadUrl(runId, "md", item)}>{tx.team.saveMd}</a>
+        <a className="btn-secondary" data-testid="download-docx" href={downloadUrl(runId, "docx", item)}>{tx.team.saveDocx}</a>
+        {many && <a className="btn-primary" data-testid="download-all" href={downloadUrl(runId, "docx")}>{tx.team.saveAll(tx.team.count(documents.length))}</a>}
       </div>
       <Markdown text={doc.text} under={doc.title} />
     </section>

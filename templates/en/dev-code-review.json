@@ -1,0 +1,116 @@
+{
+  "name": "Code review team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Put in code file",
+      "config": {
+        "kind": "file"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "bugs",
+      "type": "session",
+      "label": "Find bugs",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the code and find bugs and risky handling. Name the line or function and say why it is a problem. Do not rewrite the code."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "readable",
+      "type": "session",
+      "label": "Readability review",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the code and point out where names, structure or comments make it hard to read. Do not rewrite the code."
+      },
+      "position": {
+        "x": 240,
+        "y": 200
+      }
+    },
+    {
+      "id": "merge",
+      "type": "session",
+      "label": "Combine",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Merge the two reviews into one review document, most important first. Join findings that overlap."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Output",
+      "config": {
+        "title": "Code review"
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_bugs",
+      "source": "input",
+      "target": "bugs",
+      "type": "handoff",
+      "config": {
+        "as": "code"
+      }
+    },
+    {
+      "id": "e_input_readable",
+      "source": "input",
+      "target": "readable",
+      "type": "handoff",
+      "config": {
+        "as": "code"
+      }
+    },
+    {
+      "id": "e_bugs_merge",
+      "source": "bugs",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "bugs"
+      }
+    },
+    {
+      "id": "e_readable_merge",
+      "source": "readable",
+      "target": "merge",
+      "type": "handoff",
+      "config": {
+        "as": "readability"
+      }
+    },
+    {
+      "id": "e_merge_output",
+      "source": "merge",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

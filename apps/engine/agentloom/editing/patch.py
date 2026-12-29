@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from ..graph.josa import josa
 from ..graph.josa import josa
+from ..i18n import pick
 from ..graph.schema import Edge, GraphBody, Node
 from ..graph.validate import validate_graph
 
@@ -134,7 +135,7 @@ def apply_patch(graph: GraphBody, patch: GraphPatch) -> PatchOutcome:
             errors.append(f"추가하려는 정거장 '{raw.get('label') or '이름 없음'}'이 이미 있는 정거장과 겹칩니다.")
             continue
         item = dict(raw)
-        item.setdefault("label", "새 정거장")
+        item.setdefault("label", pick("새 정거장", "New station"))
         if "position" not in item:  # the model does not know the canvas: put new nodes in a column to the right
             item["position"] = {"x": right + GAP_X, "y": anchor_y + placed * GAP_Y}
             placed += 1
@@ -250,4 +251,5 @@ def build_prompt(instruction: str, graph: GraphBody) -> str:
     return (
         f"## Schema\n{SCHEMA_SUMMARY}\n## Current graph\n{json.dumps(_dump(graph), ensure_ascii=False, indent=1)}\n\n"
         f"## Request\n{instruction.strip()}\n\nAnswer with the patch JSON only."
+        + pick("", " Write the summary, the title and every station label, role and memo in English.")
     )

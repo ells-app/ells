@@ -1,0 +1,280 @@
+{
+  "edges": [
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_student",
+      "source": "ds",
+      "target": "student",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_grader",
+      "source": "ds",
+      "target": "grader",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_grader",
+      "source": "student",
+      "target": "grader",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "feedback",
+        "condition": "score < 85",
+        "field": "feedback",
+        "max_iterations": 5,
+        "mode": "field"
+      },
+      "id": "e_grader_student_loop",
+      "source": "grader",
+      "target": "student",
+      "type": "loop"
+    },
+    {
+      "config": {
+        "as": "grade",
+        "condition": "score >= 85",
+        "mode": "full",
+        "required": true
+      },
+      "id": "e_grader_verify",
+      "source": "grader",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "paper",
+        "mode": "full"
+      },
+      "id": "e_ds_verify",
+      "source": "ds",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_verify",
+      "source": "student",
+      "target": "verify",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "verdict",
+        "condition": "ok == true",
+        "mode": "full",
+        "required": true
+      },
+      "id": "e_verify_approve",
+      "source": "verify",
+      "target": "approve",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "answer",
+        "mode": "full"
+      },
+      "id": "e_student_approve",
+      "source": "student",
+      "target": "approve",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "approved",
+        "mode": "full"
+      },
+      "id": "e_approve_checkpoint",
+      "source": "approve",
+      "target": "checkpoint",
+      "type": "handoff"
+    },
+    {
+      "config": {
+        "as": "approved",
+        "mode": "full"
+      },
+      "id": "e_checkpoint_export",
+      "source": "checkpoint",
+      "target": "export",
+      "type": "handoff"
+    }
+  ],
+  "name": "Distillation loop (teacher Claude, student Ollama, grading, retry)",
+  "nodes": [
+    {
+      "config": {
+        "glob": "*.md",
+        "path": "data/datasets/papers-en",
+        "shuffle": false,
+        "source": "folder"
+      },
+      "group": "Prepare data",
+      "id": "ds",
+      "label": "Paper dataset",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "dataset"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "Read the research summary below and do the task.\n\n--- Research summary ---\n{{inputs.paper}}\n--- End ---\n\n[Grader feedback. If empty, this is the first try. If present, fix every point it raises and rewrite]\n{{inputs.feedback}}",
+        "model": "",
+        "output_format": "text",
+        "params": {},
+        "role": "You are a student practising how to read science papers. Read the research summary and write two things in English.\n1) Summary: the research question, method, key results and the authors' conclusion in 3 to 5 sentences.\n2) Scientific error analysis: find every part of the method, statistics or conclusion that is scientifically wrong, and for each write what is wrong and why (the evidence). Look especially for correlation taken as causation, sampling and representativeness, control groups, reading of p-values, and extrapolation or overgeneralization.\nDo not invent problems that are not there, and say 'guess' when you are not sure.\nUse exactly these two headings: '## Summary' and '## Scientific error analysis'.",
+        "runner": "ollama",
+        "workdir": "shared"
+      },
+      "group": "Prepare data",
+      "id": "student",
+      "label": "Student",
+      "position": {
+        "x": 240,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "## Research summary (original)\n{{inputs.paper}}\n\n## Student's answer\n{{inputs.answer}}\n\nGrade the student's answer above. Give score (0 to 100), feedback and errors as JSON.",
+        "model": "sonnet",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "errors": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "feedback": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "score",
+            "feedback",
+            "errors"
+          ],
+          "type": "object"
+        },
+        "params": {},
+        "role": "You are a strict but fair grader of science papers. Compare the student's answer with the original research summary and score it out of 100.\nPoints: accuracy of the summary 30, finding every scientific error that is really there 40, sound evidence for each finding and no invented errors 20, format (kept the two headings) 10.\nIn feedback, say concretely what the student must fix on the next try (which sentence is wrong and how, which error was missed). In errors, put each problem found in the student's answer on its own line (an empty list if there is none).\nOutput exactly one JSON object.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "Grading",
+      "id": "grader",
+      "label": "Grade and analyze",
+      "position": {
+        "x": 480,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "allowed_tools": [],
+        "input_template": "## Research summary (original)\n{{inputs.paper}}\n\n## Student's answer\n{{inputs.answer}}\n\n## Grading result\n{{inputs.grade}}\n\nCheck whether this answer may be used as training data. Give ok (true/false) and reason as JSON.",
+        "model": "opus",
+        "output_format": "json",
+        "output_schema": {
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ok",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "params": {},
+        "role": "You are the final checker of training data. Confirm that a student answer that passed grading is safe to use as model training data.\nCheck: no facts invented beyond the research summary, the scientific error findings actually hold, no serious error the grader missed, and the format kept.\nSet ok to false and write why in reason only for serious problems that would harm training: (1) a central claim contradicts the original or invents facts, (2) a wrong scientific finding is stated as fact, (3) the two required headings (## Summary, ## Scientific error analysis) are missing.\nSlightly awkward wording, partly overlapping findings, small omissions or marked guesses are not problems: set ok to true. Pass it if it is good enough to train on, even if not perfect.\nOutput exactly one JSON object.",
+        "runner": "claude_code",
+        "workdir": "shared"
+      },
+      "group": "Check and export",
+      "id": "verify",
+      "label": "Middle check",
+      "position": {
+        "x": 720,
+        "y": 0
+      },
+      "type": "session"
+    },
+    {
+      "config": {
+        "message": "Check that this answer may be used as training data, then approve. Once approved, the remaining items of this run pass automatically.",
+        "once_per_run": true
+      },
+      "group": "Check and export",
+      "id": "approve",
+      "label": "Human approval",
+      "position": {
+        "x": 480,
+        "y": 340
+      },
+      "type": "human"
+    },
+    {
+      "config": {},
+      "group": "Check and export",
+      "id": "checkpoint",
+      "label": "Checkpoint",
+      "position": {
+        "x": 720,
+        "y": 340
+      },
+      "type": "checkpoint"
+    },
+    {
+      "config": {
+        "condition": "score >= 85",
+        "format": "chat",
+        "input_of": "first",
+        "name": "distill",
+        "score_node": "grader",
+        "source_node": "student"
+      },
+      "group": "Check and export",
+      "id": "export",
+      "label": "Export training data",
+      "position": {
+        "x": 960,
+        "y": 340
+      },
+      "type": "export"
+    }
+  ]
+}

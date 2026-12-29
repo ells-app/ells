@@ -19,6 +19,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from . import documents
+from .i18n import pick
 
 LARGE = 100 * 1024 * 1024
 TEXT_SUFFIXES = {".json", ".jsonl", ".md", ".txt", ".log", ".csv", ".jinja", ".yaml", ".yml", ""}
@@ -61,17 +62,28 @@ def _one_line(text: str, limit: int = 120) -> str:
 
 def _took(start: datetime, end: datetime | None) -> str:
     if end is None:
-        return "아직 끝나지 않음"
+        return pick("아직 끝나지 않음", "not finished yet")
     seconds = max(1, round((end - start).total_seconds()))
     hours, rest = divmod(seconds, 3600)
     minutes, seconds = divmod(rest, 60)
-    parts = [f"{hours}시간" if hours else "", f"{minutes}분" if minutes else "", f"{seconds}초" if seconds and not hours else ""]
+    units = pick(("시간", "분", "초"), (" h", " min", " s"))
+    parts = [f"{n}{unit}" if n else "" for n, unit in zip((hours, minutes, 0 if hours else seconds), units)]
     return " ".join(p for p in parts if p)
 
 
-STATUS = {"completed": "완료", "failed": "실패", "cancelled": "취소", "running": "실행 중", "paused": "일시정지",
-          "paused_budget": "예산 초과로 일시정지", "interrupted": "중단", "queued": "대기", "waiting_human": "사람 확인 대기",
-          "waiting_quota": "사용량 한도 대기", "skipped": "건너뜀"}
+STATUS = {"completed": ("완료", "Done"), "failed": ("실패", "Failed"), "cancelled": ("취소", "Cancelled"), "running": ("실행 중", "Running"),
+          "paused": ("일시정지", "Paused"), "paused_budget": ("예산 초과로 일시정지", "Paused at the budget limit"),
+          "interrupted": ("중단", "Interrupted"), "queued": ("대기", "Waiting"), "waiting_human": ("사람 확인 대기", "Needs approval"),
+          "waiting_quota": ("사용량 한도 대기", "Waiting for limit"), "skipped": ("건너뜀", "Skipped")}
+
+
+def _status(status: str) -> str:
+    return pick(*STATUS[status]) if status in STATUS else status
+
+
+def _folders() -> tuple[str, str, str]:
+    """The names of the results, logs and models folders inside the zip."""
+    return pick(("결과", "로그", "모델"), ("results", "logs", "models"))
 
 
 class Export:
@@ -109,7 +121,7 @@ class Export:
     def verdict(self) -> list[str]:
         promote = self.result_of("promote")
         if promote and isinstance(promote.get("promote"), bool):
-            head = ("승격" if promote["promote"] else "미승격") + f": {promote.get('model', '')}"
+            head = (pick("승격", "Promoted") if promote["promote"] else pick("미승격", "Not promoted")) + f": {promote.get('model', '')}"
             return [head, *(f"- {reason}" for reason in promote.get("reasons") or [])]
         for file in _files(self.s.data_dir / "compare", "c_*.json"):
             state = json.loads(file.read_text(encoding="utf-8"))
@@ -117,33 +129,38 @@ class Export:
                 got = self.s.compare.detail(state["id"])
                 if got.winner is None:
                     continue
-                words = "두 버전이 비슷해요" if got.winner == "same" else f"버전 {1 if got.winner == 'a' else 2}이 더 나아요"
-                words = words.replace("버전 2이", "버전 2가")
-                return [f"재 보기: {words} (평균 {got.total_a:.1f} → {got.total_b:.1f}, 저장 {got.version_a}번과 {got.version_b}번, {got.total_items}개 항목)"]
-        return ["판정 없음"]
+                number = 1 if got.winner == "a" else 2
+                if got.winner == "same":
+                    words = pick("두 버전이 비슷해요", "The two versions are about the same")
+                else:
+                    words = pick(f"버전 {number}{'이' if number == 1 else '가'} 더 나아요", f"Version {number} is better")
+                return [pick(f"재 보기: {words} (평균 {got.total_a:.1f} → {got.total_b:.1f}, 저장 {got.version_a}번과 {got.version_b}번, {got.total_items}개 항목)",
+                             f"Comparison: {words} (average {got.total_a:.1f} → {got.total_b:.1f}, saves {got.version_a} and {got.version_b}, items: {got.total_items})")]
+        return [pick("판정 없음", "No verdict")]
 
     def summary(self, share: bool) -> str:
         d = self.detail
         lines = [f"# {self.title}", "",
-                 f"- 날짜: {d.started_at.astimezone():%Y-%m-%d %H:%M}",
-                 f"- 상태: {STATUS.get(d.status, d.status)}",
-                 f"- 걸린 시간: {_took(d.started_at, d.finished_at)}",
-                 f"- AI 호출: {d.calls}번"]
+                 f"- {pick('날짜', 'Date')}: {d.started_at.astimezone():%Y-%m-%d %H:%M}",
+                 f"- {pick('상태', 'Status')}: {_status(d.status)}",
+                 f"- {pick('걸린 시간', 'Time taken')}: {_took(d.started_at, d.finished_at)}",
+                 pick(f"- AI 호출: {d.calls}번", f"- AI calls: {d.calls}")]
         if not share:
-            lines.append(f"- 비용: ${d.cost_usd:.4f}" if d.cost_usd else "- 비용: 0원")
+            lines.append(f"- {pick('비용', 'Cost')}: ${d.cost_usd:.4f}" if d.cost_usd else pick("- 비용: 0원", "- Cost: none"))
         if d.error:
-            lines.append(f"- 오류: {_one_line(d.error, 300)}")
-        lines += ["", "## 판정", "", *self.verdict(), "", "## 정거장별 결과", ""]
+            lines.append(f"- {pick('오류', 'Error')}: {_one_line(d.error, 300)}")
+        lines += ["", pick("## 판정", "## Verdict"), "", *self.verdict(), "", pick("## 정거장별 결과", "## Results by station"), ""]
         for node_id, records in self.records.items():
             last = records[-1]
             node = self.nodes.get(node_id)
             done = [r for r in records if r.status == "completed"]
             if len({r.item_index for r in records}) > 1:
-                said = f"{len(records)}번 중 {len(done)}번 완료. 마지막: {_one_line((done[-1].output_text or '') if done else '')}"
+                final = _one_line((done[-1].output_text or "") if done else "")
+                said = pick(f"{len(records)}번 중 {len(done)}번 완료. 마지막: {final}", f"Done {len(done)} of {len(records)} times. Last: {final}")
             elif last.status != "completed":
-                said = f"{STATUS.get(last.status, last.status)}. {_one_line(last.error or '')}".strip()
+                said = f"{_status(last.status)}. {_one_line(last.error or '')}".strip()
             else:
-                said = _one_line(last.output_text or "") or "완료"
+                said = _one_line(last.output_text or "") or pick("완료", "Done")
             lines.append(f"- **{(node.label if node else '') or node_id}**: {said}")
         return "\n".join(lines) + "\n"
 
@@ -151,20 +168,22 @@ class Export:
 
     def stations(self) -> list[Entry]:
         out: list[Entry] = []
+        results, logs, _ = _folders()
         for node_id, records in self.records.items():
             name = self.station(node_id)
             log: list[str] = []
             for r in records:
                 which = []
                 if len({x.item_index for x in records}) > 1:
-                    which.append(f"항목 {r.item_index + 1}")
+                    which.append(f"{pick('항목', 'item')} {r.item_index + 1}")
                 if sum(x.item_index == r.item_index for x in records) > 1:
-                    which.append(f"{[x.id for x in records if x.item_index == r.item_index].index(r.id) + 1}번째")
+                    turn = [x.id for x in records if x.item_index == r.item_index].index(r.id) + 1
+                    which.append(pick(f"{turn}번째", f"try {turn}"))
                 suffix = f" ({', '.join(which)})" if which else ""
-                for word, text in (("입력", r.input_text), ("출력", r.output_text)):
+                for word, text in ((pick("입력", "input"), r.input_text), (pick("출력", "output"), r.output_text)):
                     if text:
-                        out.append(Entry(f"결과/정거장별/{name}/{word}{suffix}.txt", text=text))
-                log += [f"=== {r.started_at.astimezone():%Y-%m-%d %H:%M:%S} {STATUS.get(r.status, r.status)}{suffix}",
+                        out.append(Entry(f"{results}/{pick('정거장별', 'stations')}/{name}/{word}{suffix}.txt", text=text))
+                log += [f"=== {r.started_at.astimezone():%Y-%m-%d %H:%M:%S} {_status(r.status)}{suffix}",
                         f"runner: {r.runner or '-'}  model: {r.model or '-'}  attempts: {r.attempt}",
                         f"tokens: {r.tokens_in} in, {r.tokens_out} out  time: {r.duration_ms} ms"]
                 if r.cost_usd is not None:
@@ -174,20 +193,22 @@ class Export:
                     if text:
                         log += [f"--- {label}", text]
                 log.append("")
-            out.append(Entry(f"로그/{name}.log", text="\n".join(log)))
+            out.append(Entry(f"{logs}/{name}.log", text="\n".join(log)))
         return out
 
     def outputs(self) -> list[Entry]:
         """Training data, evaluation results and result documents."""
         out: list[Entry] = []
         folder = self.folder
+        results = _folders()[0]
+        training, evaluation = f"{results}/{pick('학습 데이터', 'training data')}", f"{results}/{pick('평가 결과', 'evaluation')}"
 
         def take(files: list[Path], into: str, base: Path) -> None:
             out.extend(Entry(f"{into}/{f.relative_to(base).as_posix()}", path=f) for f in files)
 
-        take(_files(folder / "export"), "결과/학습 데이터", folder / "export")
-        take(_files(folder / "eval", "*.jsonl"), "결과/평가 결과", folder / "eval")
-        take(_files(folder / "loss_probe", "*.jsonl"), "결과/평가 결과", folder / "loss_probe")
+        take(_files(folder / "export"), training, folder / "export")
+        take(_files(folder / "eval", "*.jsonl"), evaluation, folder / "eval")
+        take(_files(folder / "loss_probe", "*.jsonl"), evaluation, folder / "loss_probe")
         # a SciCheck round works in a copy of the project: only this round's folder is what this run made
         round_tag = (self.result_of("scicheck") or {}).get("round")
         for records in self.records.values():
@@ -197,27 +218,27 @@ class Export:
         if round_tag:
             this_round = folder / "scicheck" / "runs" / f"round_{round_tag}"
             for name in ("train_sft.jsonl", "train_dpo.jsonl", "new_items.jsonl"):
-                take(_files(this_round, name), "결과/학습 데이터", this_round)
+                take(_files(this_round, name), training, this_round)
             for name in ("scores.jsonl", "analysis.json", "rollout.jsonl"):
-                take(_files(this_round, name), "결과/평가 결과", this_round)
-        for kind, name in (("eval", "평가 요약.json"), ("promote", "승격 판단.json")):
+                take(_files(this_round, name), evaluation, this_round)
+        for kind, name in (("eval", pick("평가 요약.json", "evaluation summary.json")), ("promote", pick("승격 판단.json", "promotion verdict.json"))):
             got = self.result_of(kind)
             if got:
-                out.append(Entry(f"결과/평가 결과/{name}", text=json.dumps(got, ensure_ascii=False, indent=2)))
+                out.append(Entry(f"{evaluation}/{name}", text=json.dumps(got, ensure_ascii=False, indent=2)))
         for modelfile in _files(folder / "register", "**/Modelfile"):
-            out.append(Entry("결과/모델 등록/Modelfile", path=modelfile))
+            out.append(Entry(f"{results}/{pick('모델 등록', 'model')}/Modelfile", path=modelfile))
 
         sinks = {n: node.config.title or self.graph.name for n, node in self.nodes.items() if node.type == "output"} if self.graph else {}
         latest = {(r.item_index, r.node_id): r.output_text or "" for n in sinks for r in self.records.get(n, []) if r.status == "completed"}
         for number, ((_, node_id), text) in enumerate(sorted(latest.items()), start=1):
-            name = f"결과/문서/{number:02d} {documents.safe_name(sinks[node_id])[:60]}"
+            name = f"{results}/{pick('문서', 'documents')}/{number:02d} {documents.safe_name(sinks[node_id])[:60]}"
             out.append(Entry(f"{name}.md", text=documents.to_markdown(sinks[node_id], text)))
             out.append(Entry(f"{name}.docx", data=documents.to_docx(sinks[node_id], text)))
         return out
 
     def log_files(self) -> list[Entry]:
         found = _files(self.folder, "**/*.log") + _files(self.folder / "scicheck" / "logs")
-        return [Entry(f"로그/파일/{f.relative_to(self.folder).as_posix()}", path=f) for f in dict.fromkeys(found)]
+        return [Entry(f"{_folders()[1]}/{pick('파일', 'files')}/{f.relative_to(self.folder).as_posix()}", path=f) for f in dict.fromkeys(found)]
 
     def models(self) -> list[Entry]:
         """The final adapter and GGUF of every training station. Training checkpoints are not results and stay behind."""
@@ -225,7 +246,7 @@ class Export:
         for station in sorted((self.folder / "train").glob("*/out")) if (self.folder / "train").is_dir() else []:
             for group in (_files(station / "adapter"), _files(station, "*.gguf")):
                 large = any(f.stat().st_size > LARGE for f in group)
-                out += [Entry(f"모델/{station.parent.name}/{f.relative_to(station).as_posix()}", path=f, large=large) for f in group]
+                out += [Entry(f"{_folders()[2]}/{station.parent.name}/{f.relative_to(station).as_posix()}", path=f, large=large) for f in group]
         return out
 
     def entries(self) -> list[Entry]:
@@ -293,10 +314,10 @@ def write_export(s: Any, run_id: str, target: Path, *, large: bool = False, shar
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         summary = export.summary(share)
-        archive.writestr("요약.md", (clean(summary, True) if share else scrub(summary)).encode("utf-8-sig"))  # no long paths to read over
+        archive.writestr(pick("요약.md", "summary.md"), (clean(summary, True) if share else scrub(summary)).encode("utf-8-sig"))  # no long paths to read over
         archive.writestr("run.json", json.dumps(record, ensure_ascii=False, indent=2))
         for e in entries:
-            log = e.name.startswith("로그/")
+            log = e.name.startswith(_folders()[1] + "/")
             if e.data is not None:
                 archive.writestr(e.name, e.data)
             elif e.path is None:
@@ -304,6 +325,6 @@ def write_export(s: Any, run_id: str, target: Path, *, large: bool = False, shar
             elif share and e.path.suffix.lower() in TEXT_SUFFIXES and e.size <= LARGE:
                 archive.writestr(e.name, clean(e.path.read_text(encoding="utf-8", errors="replace"), log))
             else:
-                binary = e.name.startswith("모델/")  # weights do not shrink: store them as they are
+                binary = e.name.startswith(_folders()[2] + "/")  # weights do not shrink: store them as they are
                 archive.write(e.path, e.name, compress_type=zipfile.ZIP_STORED if binary else zipfile.ZIP_DEFLATED)
     return f"{documents.safe_name(export.title)[:80]}.zip"

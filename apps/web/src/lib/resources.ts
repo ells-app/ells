@@ -2,7 +2,7 @@
 
 import type { ResourcesOut } from "./convert";
 import { fmtMb } from "./format";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type Gauge = {
   /** Memory counted against the budget: what is loaded now, or what the running calls will need if that is more. */
@@ -16,9 +16,9 @@ export type Gauge = {
 };
 
 const SOURCE_LABEL: Record<string, string> = {
-  nvidia_smi: "nvidia-smi",
-  ollama_ps: ko.resources.sourceLabelOllamaPs,
-  manual: ko.resources.sourceLabelManual,
+  nvidia_smi: tx.resources.sourceLabelNvidia,
+  ollama_ps: tx.resources.sourceLabelOllamaPs,
+  manual: tx.resources.sourceLabelManual,
 };
 
 export function readGauge(raw: ResourcesOut): Gauge {
@@ -29,10 +29,10 @@ export function readGauge(raw: ResourcesOut): Gauge {
   const tone: Gauge["tone"] = ratio === null ? "muted" : ratio > 1 ? "danger" : ratio > 0.8 ? "warn" : "ok";
   const label = budget === null ? `VRAM ${fmtMb(used)}` : `VRAM ${fmtMb(used)} / ${fmtMb(budget)}`;
   const lines = [
-    r.total_mb != null ? ko.resources.readGauge(fmtMb(r.total_mb), SOURCE_LABEL[r.total_source] ?? r.total_source, Math.round(r.budget_ratio * 100), fmtMb(budget)) : ko.resources.readGauge2,
-    r.used_source ? ko.resources.readGauge3(fmtMb(used), SOURCE_LABEL[r.used_source] ?? r.used_source) : ko.resources.readGauge4,
-    r.loaded.length ? ko.resources.readGauge5(r.loaded.map((m) => `${m.name} ${fmtMb(m.size_mb)}`).join(", ")) : ko.resources.readGauge6,
-    ko.resources.readGauge8(r.active.length, r.max_concurrent, r.waiting ? ko.resources.readGauge7(r.waiting) : ""),
+    r.total_mb != null ? tx.resources.readGauge(fmtMb(r.total_mb), SOURCE_LABEL[r.total_source] ?? r.total_source, Math.round(r.budget_ratio * 100), fmtMb(budget)) : tx.resources.readGauge2,
+    r.used_source ? tx.resources.readGauge3(fmtMb(used), SOURCE_LABEL[r.used_source] ?? r.used_source) : tx.resources.readGauge4,
+    r.loaded.length ? tx.resources.readGauge5(r.loaded.map((m) => `${m.name} ${fmtMb(m.size_mb)}`).join(", ")) : tx.resources.readGauge6,
+    tx.resources.readGauge8(r.active.length, r.max_concurrent, r.waiting ? tx.resources.readGauge7(r.waiting) : ""),
     r.note,
   ];
   return { usedMb: used, budgetMb: budget, ratio, tone, label, title: lines.join("\n") };

@@ -1,10 +1,11 @@
 {
   "name": "web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "cross-env NEXT_TELEMETRY_DISABLED=1 next dev -H 127.0.0.1",
     "build": "cross-env NEXT_TELEMETRY_DISABLED=1 next build",
+    "postbuild": "node scripts/flatten-prefetch.mjs",
     "start": "cross-env NEXT_TELEMETRY_DISABLED=1 next start -H 127.0.0.1",
     "lint": "eslint",
     "test": "vitest run",

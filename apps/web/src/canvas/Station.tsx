@@ -11,7 +11,7 @@ import type { ZoomLevel } from "@/lib/zoom";
 
 import { shortLabel } from "@/lib/labels";
 import { portName } from "@/lib/names";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 /** How a station is drawn for a run state (design system section 4): shape and words, never a status colour. */
 export type StationState = "plain" | "ahead" | "done" | "running" | "waiting" | "skipped" | "failed";
 
@@ -79,7 +79,7 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
           {card.level === "full" ? (
             <div className="flex h-full flex-col pb-3 pl-[22px] pr-4 pt-3.5">
               <div className="flex items-baseline gap-2">
-                <div className={`min-w-0 flex-1 truncate text-base font-black ${state === "skipped" ? "line-through" : ""}`} title={label}>{label || ko.station.station}{mark}</div>
+                <div className={`min-w-0 flex-1 truncate text-base font-black ${state === "skipped" ? "line-through" : ""}`} title={label}>{label || tx.station.station}{mark}</div>
                 {card.progress && <span className={`max-w-[55%] shrink-0 truncate text-xs ${card.running ? "font-bold" : "text-dim"}`} title={card.progress} data-testid="card-state">{card.progress}</span>}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5 text-xs text-dim">
@@ -92,9 +92,9 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
                 <p className={`text-[13px] leading-[20px] [overflow-wrap:anywhere] ${card.memo ? "line-clamp-1 text-dim" : "mt-2 line-clamp-2"}`}>{card.about}</p>
               )}
               <div className="mt-2.5 flex max-h-[46px] flex-wrap items-center gap-1 overflow-hidden text-xs text-dim">
-                {card.receives.length > 0 && <span>{ko.station.station2}</span>}
+                {card.receives.length > 0 && <span>{tx.station.station2}</span>}
                 {card.receives.map((n) => <span key={n} className="chip-in" title={n}>{portName(n)}</span>)}
-                {card.sends.length > 0 && <span className={card.receives.length ? "ml-1.5" : ""}>{ko.station.station3}</span>}
+                {card.sends.length > 0 && <span className={card.receives.length ? "ml-1.5" : ""}>{tx.station.station3}</span>}
                 {card.sends.map((n) => <span key={n} className="chip-out" title={n}>{portName(n)}</span>)}
               </div>
             </div>
@@ -103,7 +103,7 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
             <div className="flex flex-col justify-center overflow-hidden px-2 leading-[17px]"
               style={{ width: "calc(100% / var(--label-scale, 1))", height: "calc(100% / var(--label-scale, 1))", scale: "var(--label-scale, 1)", transformOrigin: "0 0" }}>
               <div className={`truncate text-[13px] ${state === "running" ? "font-black" : "font-bold"} ${state === "skipped" ? "line-through" : ""} ${card.level === "name" ? "text-center" : "pl-2"}`} title={label}>
-                {card.warning && card.level === "name" ? "△ " : ""}{label || ko.station.station}
+                {card.warning && card.level === "name" ? "△ " : ""}{label || tx.station.station}
               </div>
               {card.level === "brief" && (
                 <div className={`truncate pl-2 text-xs ${card.running ? "font-bold" : "text-dim"}`} data-testid="card-state">
@@ -117,7 +117,7 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
           // Outside the card, with no gap, so the pointer can travel to it; kept at its size on screen.
           <div className={`station-add nodrag nopan absolute left-full top-1/2 flex h-10 w-9 -translate-y-1/2 items-center justify-end ${selected ? "" : "opacity-0"}`}
             style={{ scale: "var(--label-scale, 1)", transformOrigin: "0 50%" }}>
-            <button type="button" data-testid="card-add" aria-label={ko.station.stationAriaLabel2(label || ko.station.stationAriaLabel)} title={ko.station.stationTitle}
+            <button type="button" data-testid="card-add" aria-label={tx.station.stationAriaLabel2(label || tx.station.stationAriaLabel)} title={tx.station.stationTitle}
               className="flex size-6 items-center justify-center rounded-full border-2 border-ink bg-surface text-base font-black leading-none hover:bg-ink hover:text-on-ink"
               onClick={(e) => { e.stopPropagation(); card.onAdd!(); }} onDoubleClick={(e) => e.stopPropagation()}>
               +
@@ -126,7 +126,7 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
         )}
         <span aria-hidden data-state={state} data-shape={kind === "human" ? "square" : "circle"} className="absolute -translate-x-1/2 -translate-y-1/2"
           style={{ left: 0, top: "50%", ...shape(kind, color, state), ...(selected || state === "running" ? { background: "var(--color-ink)", border: "4px solid var(--color-surface)", boxShadow: "0 0 0 2px var(--color-ink)" } : {}) }} />
-        {pinned && <span className="absolute -top-1.5 right-2 size-3 rounded-full bg-ink" data-testid="pin-mark" title={ko.station.stationTitle2} />}
+        {pinned && <span className="absolute -top-1.5 right-2 size-3 rounded-full bg-ink" data-testid="pin-mark" title={tx.station.stationTitle2} />}
         {hasInput && <Handle type="target" position={Position.Left} isConnectable={connectable} className="station-handle" style={{ left: -16, top: "50%" }} />}
         {/* The outgoing dot is always there: drag it onto a card, or press it and then press a card. "+" sits just outside it. */}
         <Handle type="source" position={Position.Right} isConnectable={connectable} data-testid="card-out" className={connectable ? "station-handle card-out nodrag" : "station-handle"}
@@ -148,14 +148,14 @@ export function Station({ kind, label, color, side, terminal, state, selected, c
           <div data-keep={selected || state === "running" || undefined} className={`station-label absolute leading-[18px] ${level === "far" ? "station-far" : ""}`} style={{ ...PLACE[side], scale: "var(--label-scale, 1)" }}>
             <div className={`line-clamp-2 break-keep text-[13px] [overflow-wrap:anywhere] ${state === "running" ? "font-black" : "font-bold"} ${state === "skipped" ? "line-through" : ""}`} title={label}>
               {/* Read-only maps (run record, previews) use the short name; the full one is on hover. */}
-              {(connectable ? label : shortLabel(label)) || ko.station.station}
+              {(connectable ? label : shortLabel(label)) || tx.station.station}
               {mark}
             </div>
             {children}
           </div>
         </>
       {pinned && (
-        <svg width="14" height="18" viewBox="0 0 14 18" role="img" aria-label={ko.station.stationTitle2} data-testid="pin-mark" className="absolute"
+        <svg width="14" height="18" viewBox="0 0 14 18" role="img" aria-label={tx.station.stationTitle2} data-testid="pin-mark" className="absolute"
           style={{ left: NODE_WIDTH / 2 - 26, top: STATION_Y - 28 }}>
           <circle cx="7" cy="7" r="6" fill="var(--color-ink)" />
           <line x1="7" y1="12" x2="7" y2="18" stroke="var(--color-ink)" strokeWidth="2" />

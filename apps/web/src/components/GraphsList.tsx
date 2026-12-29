@@ -14,7 +14,7 @@ import { AppHeader } from "./AppHeader";
 import { DeleteGraphs } from "./DeleteGraphs";
 import { LinePicture } from "./LinePicture";
 import { SelectionBar } from "./RecordActions";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const item = "block w-full rounded-field px-2 py-1.5 text-left text-sm hover:bg-line";
 
@@ -34,30 +34,30 @@ function GraphCard({ graph, record, result, ticked, onOpen, onRename, onCopy, on
         <span className="mr-10 line-clamp-2 text-[15px] font-black [overflow-wrap:anywhere]">{graph.name}</span>
         {record && <LinePicture graph={record} />}
         <span className="mt-auto flex justify-between gap-3 text-xs text-dim">
-          <span>{ko.graphList.savedOn(fmtDay(graph.updated_at))}</span>
+          <span>{tx.graphList.savedOn(fmtDay(graph.updated_at))}</span>
           <span data-testid="graph-result">{result}</span>
         </span>
       </button>
       {choosing ? (
         <input type="checkbox" className="pointer-events-none absolute right-5 top-5 size-4" tabIndex={-1} readOnly checked={ticked}
-          aria-label={ko.records.select(graph.name)} data-testid={`tick-${graph.id}`} />
+          aria-label={tx.records.select(graph.name)} data-testid={`tick-${graph.id}`} />
       ) : (
-        <button type="button" className="btn-quiet absolute right-3 top-3 min-w-9 text-base leading-none" aria-expanded={menu} aria-label={ko.graphList.menu(graph.name)}
+        <button type="button" className="btn-quiet absolute right-3 top-3 min-w-9 text-base leading-none" aria-expanded={menu} aria-label={tx.graphList.menu(graph.name)}
           data-testid={`graph-menu-${graph.id}`} onClick={() => setMenu(!menu)}>⋯</button>
       )}
       {menu && !choosing && (
         <>
-          <button type="button" aria-label={ko.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
+          <button type="button" aria-label={tx.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={() => setMenu(false)} />
           <div className="absolute right-3 top-12 z-20 w-40 rounded-card border border-line bg-surface p-1.5">
-            <button type="button" className={item} data-testid="graph-archive" onClick={() => { setMenu(false); onArchive(); }}>{graph.archived ? ko.graphList.unarchive : ko.graphList.toArchive}</button>
-            <button type="button" className={item} data-testid="graph-rename" onClick={() => { setMenu(false); setEditing(true); }}>{ko.graphList.rename}</button>
-            <button type="button" className={item} data-testid="graph-copy" onClick={() => { setMenu(false); onCopy(); }}>{ko.graphList.copy}</button>
-            <button type="button" className={item} data-testid="graph-delete" onClick={() => { setMenu(false); onDelete(); }}>{ko.graphList.remove}</button>
+            <button type="button" className={item} data-testid="graph-archive" onClick={() => { setMenu(false); onArchive(); }}>{graph.archived ? tx.graphList.unarchive : tx.graphList.toArchive}</button>
+            <button type="button" className={item} data-testid="graph-rename" onClick={() => { setMenu(false); setEditing(true); }}>{tx.graphList.rename}</button>
+            <button type="button" className={item} data-testid="graph-copy" onClick={() => { setMenu(false); onCopy(); }}>{tx.graphList.copy}</button>
+            <button type="button" className={item} data-testid="graph-delete" onClick={() => { setMenu(false); onDelete(); }}>{tx.graphList.remove}</button>
           </div>
         </>
       )}
       {editing && (
-        <input autoFocus aria-label={ko.graphList.rename} defaultValue={graph.name} maxLength={120} data-testid="graph-rename-input"
+        <input autoFocus aria-label={tx.graphList.rename} defaultValue={graph.name} maxLength={120} data-testid="graph-rename-input"
           className="field absolute left-3 right-3 top-3 !w-auto border border-ink !bg-surface" onBlur={(e) => save(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing) save(e.currentTarget.value);
@@ -147,23 +147,23 @@ export function GraphsList() {
       <main className="min-h-0 flex-1 overflow-auto px-12 py-9">
         <div className="page-column">
           <div className="flex items-center gap-4">
-            <h1 className="mr-auto text-[28px] font-black tracking-tight">{ko.graphList.title}</h1>
+            <h1 className="mr-auto text-[28px] font-black tracking-tight">{tx.graphList.title}</h1>
             {!selecting && shown.length > 0 && (
-              <button type="button" className="btn-secondary" data-testid="select-mode" onClick={() => setSelecting(true)}>{ko.records.pick}</button>
+              <button type="button" className="btn-secondary" data-testid="select-mode" onClick={() => setSelecting(true)}>{tx.records.pick}</button>
             )}
           </div>
-          <div className="my-5 flex flex-wrap items-center gap-2" role="group" aria-label={ko.runsList.runsListAriaLabel}>
-            {([[false, "all", ko.graphList.all], [true, "archive", ko.graphList.archive]] as const).map(([archive, name, label]) => (
+          <div className="my-5 flex flex-wrap items-center gap-2" role="group" aria-label={tx.runsList.runsListAriaLabel}>
+            {([[false, "all", tx.graphList.all], [true, "archive", tx.graphList.archive]] as const).map(([archive, name, label]) => (
               <button key={name} type="button" aria-pressed={inArchive === archive} data-testid={`filter-${name}`}
                 className={inArchive === archive ? "btn-primary" : "btn-secondary"} onClick={() => { setInArchive(archive); setTicked(new Set()); }}>{label}</button>
             ))}
-            <input aria-label={ko.runsList.runsListAriaLabel2} placeholder={ko.runsList.runsListAriaLabel2} data-testid="graph-search" className="field ml-auto !w-60 !bg-surface" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input aria-label={tx.runsList.runsListAriaLabel2} placeholder={tx.runsList.runsListAriaLabel2} data-testid="graph-search" className="field ml-auto !w-60 !bg-surface" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           {error && <p role="alert" className="mb-4 rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{error}</p>}
-          {!graphs && !error && <p className="text-dim">{ko.runsList.runsList3}</p>}
+          {!graphs && !error && <p className="text-dim">{tx.runsList.runsList3}</p>}
           {selecting && (
             <SelectionBar count={selected.length} state={headerState(keys, ticked)} empty={keys.length === 0}
-              archiveLabel={inArchive ? ko.graphList.unarchive : ko.records.archive}
+              archiveLabel={inArchive ? tx.graphList.unarchive : tx.records.archive}
               onAll={() => setTicked((all) => toggleAll(keys, all))} onArchive={() => putAway(selected, !inArchive)}
               onDelete={() => ask(selected)} onCancel={stopSelecting} />
           )}
@@ -171,7 +171,7 @@ export function GraphsList() {
             {!inArchive && !selecting && <li>
               <button type="button" className="flex h-full min-h-40 w-full flex-col items-center justify-center gap-1 rounded-card border-2 border-ink bg-surface text-lg font-black hover:bg-ink hover:text-on-ink" data-testid="graph-new" onClick={startNew}>
                 <span aria-hidden className="text-3xl leading-none">+</span>
-                {ko.topBar.graphMenu9}
+                {tx.topBar.graphMenu9}
               </button>
             </li>}
             {shown.map((g) => (
@@ -183,13 +183,13 @@ export function GraphsList() {
                 })}
                 onCopy={() => act(async () => {
                   const rec = await api.getGraph(g.id);
-                  await api.createGraph({ name: ko.graphList.copyName(g.name), nodes: rec.nodes, edges: rec.edges });
+                  await api.createGraph({ name: tx.graphList.copyName(g.name), nodes: rec.nodes, edges: rec.edges });
                 })}
                 onArchive={() => act(() => api.archiveGraph(g.id, !g.archived))}
                 onDelete={() => ask([g])} />
             ))}
           </ul>
-          {graphs && shown.length === 0 && <p className="mt-3 text-dim">{inArchive && !query ? ko.graphList.archiveEmpty : ko.runsList.runsList5}</p>}
+          {graphs && shown.length === 0 && <p className="mt-3 text-dim">{inArchive && !query ? tx.graphList.archiveEmpty : tx.runsList.runsList5}</p>}
         </div>
       </main>
       {deleting && (

@@ -1,0 +1,268 @@
+{
+  "edges": [
+    {
+      "config": {},
+      "id": "e_prepare_rollout",
+      "source": "prepare",
+      "target": "rollout",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_rollout_score",
+      "source": "rollout",
+      "target": "score",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_score_analyze",
+      "source": "score",
+      "target": "analyze",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_analyze_targeted_gen",
+      "source": "analyze",
+      "target": "targeted_gen",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_targeted_gen_verify_new",
+      "source": "targeted_gen",
+      "target": "verify_new",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_verify_new_audit",
+      "source": "verify_new",
+      "target": "audit",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_audit_build_data",
+      "source": "audit",
+      "target": "build_data",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_build_data_train",
+      "source": "build_data",
+      "target": "train",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_train_register",
+      "source": "train",
+      "target": "register",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_register_eval",
+      "source": "register",
+      "target": "eval",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_eval_promote",
+      "source": "eval",
+      "target": "promote",
+      "type": "handoff"
+    },
+    {
+      "config": {},
+      "id": "e_promote_check_stop",
+      "source": "promote",
+      "target": "check_stop",
+      "type": "handoff"
+    }
+  ],
+  "name": "scicheck round",
+  "nodes": [
+    {
+      "config": {
+        "step": "prepare"
+      },
+      "group": "Prepare and roll out",
+      "id": "prepare",
+      "label": "Prepare",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "rollout"
+      },
+      "group": "Prepare and roll out",
+      "id": "rollout",
+      "label": "Rollout",
+      "position": {
+        "x": 220,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "score"
+      },
+      "group": "Prepare and roll out",
+      "id": "score",
+      "label": "Auto grading",
+      "position": {
+        "x": 440,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "analyze"
+      },
+      "group": "Prepare and roll out",
+      "id": "analyze",
+      "label": "Teacher analyzes mistakes",
+      "position": {
+        "x": 660,
+        "y": 0
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "targeted_gen"
+      },
+      "group": "Make data",
+      "id": "targeted_gen",
+      "label": "Teacher writes targeted questions",
+      "position": {
+        "x": 0,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "verify_new"
+      },
+      "group": "Make data",
+      "id": "verify_new",
+      "label": "Tool check",
+      "position": {
+        "x": 220,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "audit"
+      },
+      "group": "Make data",
+      "id": "audit",
+      "label": "Opus audit",
+      "position": {
+        "x": 440,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "step": "build_data"
+      },
+      "group": "Make data",
+      "id": "build_data",
+      "label": "Export training data",
+      "position": {
+        "x": 660,
+        "y": 200
+      },
+      "type": "scicheck"
+    },
+    {
+      "config": {
+        "init_adapter": "{best_adapter}",
+        "preset": "scicheck-qlora"
+      },
+      "group": "Train and evaluate",
+      "id": "train",
+      "label": "Train",
+      "position": {
+        "x": 0,
+        "y": 400
+      },
+      "type": "train"
+    },
+    {
+      "config": {
+        "base_model": "qwen3:14b",
+        "model_name": "ells-scicheck:r{round}",
+        "parameters": {
+          "num_ctx": 4096,
+          "temperature": 0.2
+        }
+      },
+      "group": "Train and evaluate",
+      "id": "register",
+      "label": "Add to Ollama",
+      "position": {
+        "x": 220,
+        "y": 400
+      },
+      "type": "register"
+    },
+    {
+      "config": {
+        "baseline_model": "{best_model}",
+        "preset": "scicheck-dev",
+        "scorer": "scicheck-f1"
+      },
+      "group": "Train and evaluate",
+      "id": "eval",
+      "label": "scicheck dev evaluation",
+      "position": {
+        "x": 440,
+        "y": 400
+      },
+      "type": "eval"
+    },
+    {
+      "config": {
+        "preset": "scicheck"
+      },
+      "group": "Train and evaluate",
+      "id": "promote",
+      "label": "Promotion rule",
+      "position": {
+        "x": 0,
+        "y": 600
+      },
+      "type": "promote"
+    },
+    {
+      "config": {
+        "step": "check_stop"
+      },
+      "group": "Train and evaluate",
+      "id": "check_stop",
+      "label": "Stop check",
+      "position": {
+        "x": 220,
+        "y": 600
+      },
+      "type": "scicheck"
+    }
+  ]
+}

@@ -5,11 +5,11 @@ import { api } from "@/lib/api";
 import { isCli, type HelperId, type Provider } from "@/lib/connections";
 import type { Connection, Folders, KeyTest, PullState } from "@/lib/convert";
 import { ModelLibrary } from "./ModelLibrary";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 type Props = { id: HelperId; found: Connection | undefined; onFound: (c: Connection) => void; onRecheck: () => Promise<void>; onClose: () => void; tidy?: boolean };
 
-const t = ko.connections;
+const t = tx.connections;
 const CLI = {
   claude_code: { install: "npm install -g @anthropic-ai/claude-code", installText: t.claudeInstall, loginText: t.claudeLogin, login: "claude", errorText: t.claudeError, version: "claude --version", check: () => api.claudeLogin() },
   codex: { install: "npm install -g @openai/codex", installText: t.codexInstall, loginText: t.codexLogin, login: "codex login", errorText: t.codexError, version: "codex --version", check: () => api.codexLogin() },

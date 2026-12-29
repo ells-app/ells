@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Library } from "@/lib/convert";
 import { Modal } from "./Modal";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
-const t = ko.connections;
+const t = tx.connections;
 type Model = NonNullable<Library["models"]>[number];
 
 const users = (names: string[]) =>

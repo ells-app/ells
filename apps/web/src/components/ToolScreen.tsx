@@ -10,7 +10,7 @@ import { STORAGE_KEY } from "@/store/graphStore";
 import { AppHeader } from "./AppHeader";
 import { Documents, useDocuments } from "./Documents";
 import { hasInput, inputOf, InputFields } from "./InputFields";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 const POLL_MS = 1500;
@@ -27,10 +27,10 @@ export function missingAi(nodes: Node[], runners: RunnerStatus[]): string | null
     const model = String(configOf(n).model ?? "");
     if (usable(runners, runner, model)) continue;
     const provider = runner === "api" ? model.split("/")[0] : "";
-    if (provider === "anthropic" || runner === "claude_code") return ko.ai.companies.claude;
-    if (provider === "openai" || runner === "codex") return ko.ai.companies.openai;
-    if (provider === "gemini" || runner === "gemini_cli") return ko.ai.companies.gemini;
-    return ko.ai.runnerNames[runner as keyof typeof ko.ai.runnerNames] ?? runner;
+    if (provider === "anthropic" || runner === "claude_code") return tx.ai.companies.claude;
+    if (provider === "openai" || runner === "codex") return tx.ai.companies.openai;
+    if (provider === "gemini" || runner === "gemini_cli") return tx.ai.companies.gemini;
+    return tx.ai.runnerNames[runner as keyof typeof tx.ai.runnerNames] ?? runner;
   }
   return null;
 }
@@ -57,7 +57,7 @@ export function ToolScreen() {
         setTool(tools.find((t) => t.graph_id === graphId) ?? null);
         setInputs(Object.fromEntries((g.nodes ?? []).filter((n) => n.type === "input").map((n) => [n.id, inputOf(configOf(n))])));
       })
-      .catch(() => alive && setError(ko.team.toolMissing));
+      .catch(() => alive && setError(tx.team.toolMissing));
     api.runners().then((r) => alive && setRunners(r)).catch(() => alive && setRunners([]));
     return () => {
       alive = false;
@@ -94,12 +94,12 @@ export function ToolScreen() {
   };
 
   const progress = () => {
-    if (!shown) return ko.team.workingOne("");
-    if (shown.pending_human) return ko.team.waitingPerson;
+    if (!shown) return tx.team.workingOne("");
+    if (shown.pending_human) return tx.team.waitingPerson;
     const items = shown.items ?? [];
-    if (items.length > 1) return ko.team.working(items.filter((i) => i.status === "completed").length, items.length);
+    if (items.length > 1) return tx.team.working(items.filter((i) => i.status === "completed").length, items.length);
     const at = (shown.node_runs ?? []).at(-1)?.node_id;
-    return ko.team.workingOne(nodes.find((n) => n.id === at)?.label ?? "");
+    return tx.team.workingOne(nodes.find((n) => n.id === at)?.label ?? "");
   };
 
   return (
@@ -111,10 +111,10 @@ export function ToolScreen() {
             <div className="flex items-baseline gap-4">
               <h1 className="mr-auto text-2xl font-black">{tool?.name ?? graph.name}</h1>
               <button type="button" className="text-[13px] underline text-dim hover:text-ink" data-testid="tool-edit"
-                onClick={() => { window.localStorage.setItem(STORAGE_KEY, graphId); router.push("/editor"); }}>{ko.team.editGraph}</button>
+                onClick={() => { window.localStorage.setItem(STORAGE_KEY, graphId); router.push("/editor"); }}>{tx.team.editGraph}</button>
               {tool && (
                 <button type="button" className="text-[13px] underline text-dim hover:text-ink" data-testid="tool-remove"
-                  onClick={() => void api.removeTool(graphId).then(() => router.push("/"))}>{ko.team.removeTool}</button>
+                  onClick={() => void api.removeTool(graphId).then(() => router.push("/"))}>{tx.team.removeTool}</button>
               )}
             </div>
           )}
@@ -122,18 +122,18 @@ export function ToolScreen() {
             <section className="card flex flex-col gap-4 p-5">
               {boxes.map((n) => inputs[n.id] && (
                 <div key={n.id}>
-                  <h2 className="mb-2 text-[15px] font-bold">{n.label || ko.team.input}</h2>
+                  <h2 className="mb-2 text-[15px] font-bold">{n.label || tx.team.input}</h2>
                   <InputFields value={inputs[n.id]} onChange={(patch) => setInputs((all) => ({ ...all, [n.id]: { ...all[n.id], ...patch } }))} />
                 </div>
               ))}
               {missing ? (
                 <p className="text-sm" data-testid="tool-needs">
-                  {ko.team.needs(missing)}{" "}
-                  <Link href="/connections" className="font-bold underline">{ko.connections.connect}</Link>
+                  {tx.team.needs(missing)}{" "}
+                  <Link href="/connections" className="font-bold underline">{tx.connections.connect}</Link>
                 </p>
               ) : (
                 <button type="button" className="btn-primary self-start" data-testid="tool-start" disabled={!runners || !ready || busy || going} onClick={() => void start()}>
-                  {ko.team.start}
+                  {tx.team.start}
                 </button>
               )}
             </section>
@@ -142,11 +142,11 @@ export function ToolScreen() {
           {going && (
             <p role="status" className="flex items-center gap-4 text-sm text-dim" data-testid="tool-progress">
               <span>{progress()}</span>
-              {shown?.pending_human && <Link href={runHref(runId)} className="underline">{ko.team.openRun}</Link>}
+              {shown?.pending_human && <Link href={runHref(runId)} className="underline">{tx.team.openRun}</Link>}
             </p>
           )}
           {shown && DONE.includes(shown.status) && shown.status !== "completed" && (
-            <p role="alert" className="text-sm text-alert">{shown.error || ko.team.failed}</p>
+            <p role="alert" className="text-sm text-alert">{shown.error || tx.team.failed}</p>
           )}
           {shown && documents.length > 0 && <Documents key={shown.id} runId={shown.id} documents={documents} />}
         </div>

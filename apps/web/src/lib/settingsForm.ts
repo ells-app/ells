@@ -1,7 +1,7 @@
 /** The settings form keeps what was typed as text; this turns it into the engine's `Settings` (or says what is wrong). */
 
 import type { Settings } from "./convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type SettingsDraft = {
   totalGb: string;
@@ -30,15 +30,15 @@ export type Parsed = { ok: true; settings: Settings } | { ok: false; error: stri
 /** `base` keeps the fields the form does not show (e.g. a default model of another runner). */
 export function parseDraft(d: SettingsDraft, base: Settings): Parsed {
   const gb = Number(d.totalGb);
-  if (!d.totalGb.trim() || !Number.isFinite(gb) || gb < 0) return { ok: false, error: ko.settingsForm.parseDraftError };
+  if (!d.totalGb.trim() || !Number.isFinite(gb) || gb < 0) return { ok: false, error: tx.settingsForm.parseDraftError };
   const pct = Number(d.budgetPercent);
-  if (!Number.isFinite(pct) || pct < 10 || pct > 100) return { ok: false, error: ko.settingsForm.parseDraftError2 };
+  if (!Number.isFinite(pct) || pct < 10 || pct > 100) return { ok: false, error: tx.settingsForm.parseDraftError2 };
   const conc = Number(d.maxConcurrent);
-  if (!Number.isInteger(conc) || conc < 1 || conc > 16) return { ok: false, error: ko.settingsForm.parseDraftError3 };
+  if (!Number.isInteger(conc) || conc < 1 || conc > 16) return { ok: false, error: tx.settingsForm.parseDraftError3 };
   const mins = Number(d.quotaRetryMinutes);
-  if (!Number.isInteger(mins) || mins < 1 || mins > 240) return { ok: false, error: ko.settingsForm.parseDraftError4 };
+  if (!Number.isInteger(mins) || mins < 1 || mins > 240) return { ok: false, error: tx.settingsForm.parseDraftError4 };
   const keep = Number(d.backupKeep);
-  if (!Number.isInteger(keep) || keep < 1 || keep > 200) return { ok: false, error: ko.settingsForm.parseDraftError5 };
+  if (!Number.isInteger(keep) || keep < 1 || keep > 200) return { ok: false, error: tx.settingsForm.parseDraftError5 };
   return {
     ok: true,
     settings: {

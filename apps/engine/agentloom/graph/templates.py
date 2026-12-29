@@ -5,6 +5,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from ..i18n import language
 from ..training.presets import SCICHECK_ROOT, project_root
 from .schema import GraphBody, TemplateInfo
 
@@ -18,6 +19,8 @@ CATEGORY = {
 
 def list_templates(directory: Path) -> list[TemplateInfo]:
     out: list[TemplateInfo] = []
+    if language() == "en":
+        directory = directory / "en"
     if not directory.is_dir():
         return out
     for path in sorted(directory.glob("*.json")):

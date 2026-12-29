@@ -16,7 +16,7 @@ import { useRunStore } from "@/store/runStore";
 import { useViewStore } from "@/store/viewStore";
 import { useTutorialStore } from "@/store/tutorialStore";
 import { askLeave } from "@/store/leaveStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const menuItem = "block w-full rounded-field px-2 py-1.5 text-left text-sm hover:bg-line disabled:opacity-40";
 
@@ -32,17 +32,17 @@ function useGraphFiles() {
 
   const importFile = async (file: File) => {
     const parsed = parseImport(await file.text());
-    if (!parsed.ok) return setError(ko.topBar.useGraphFiles(parsed.error));
+    if (!parsed.ok) return setError(tx.topBar.useGraphFiles(parsed.error));
     try {
       // The engine decides: an imported graph must pass validation (no errors) before it opens.
       const issues = await api.validate(null, parsed.body);
       const errors = issues.filter((i) => i.level === "error");
       if (errors.length) {
         const shown = errors.slice(0, 3).map((i) => `- ${i.message}`).join("\n");
-        return setError(ko.topBar.useGraphFiles2(errors.length, shown, errors.length > 3 ? "\n…" : ""));
+        return setError(tx.topBar.useGraphFiles2(errors.length, shown, errors.length > 3 ? "\n…" : ""));
       }
     } catch (e) {
-      if (e instanceof ApiError && e.status === 422) return setError(ko.topBar.useGraphFiles3(describeSchemaError(e)));
+      if (e instanceof ApiError && e.status === 422) return setError(tx.topBar.useGraphFiles3(describeSchemaError(e)));
       return setError(e instanceof Error ? e.message : String(e));
     }
     askLeave(() => loadGraph(parsed.body));
@@ -76,30 +76,30 @@ function GraphMenu() {
 
   return (
     <div className="relative">
-      <button type="button" className="btn-quiet min-w-10 text-base leading-none" onClick={toggle} aria-expanded={open} aria-label={ko.topBar.graphMenuAriaLabel} data-testid="new-graph">
+      <button type="button" className="btn-quiet min-w-10 text-base leading-none" onClick={toggle} aria-expanded={open} aria-label={tx.topBar.graphMenuAriaLabel} data-testid="new-graph">
         ⋯
       </button>
       {open && (
         <>
-          <button type="button" aria-label={ko.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={close} />
+          <button type="button" aria-label={tx.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={close} />
           <div className="absolute left-0 top-full z-30 mt-2 max-h-[70vh] w-80 overflow-y-auto whitespace-normal break-keep rounded-card border border-line bg-surface p-1.5">
-            <button type="button" className={menuItem} data-testid="menu-new-graph" onClick={() => { close(); askLeave(newGraph); }}>{ko.topBar.graphMenu9}</button>
+            <button type="button" className={menuItem} data-testid="menu-new-graph" onClick={() => { close(); askLeave(newGraph); }}>{tx.topBar.graphMenu9}</button>
             <button type="button" className={menuItem} data-testid="save" disabled={!ready || saving || !dirty} onClick={() => { close(); void save(); }}>
-              {saving ? ko.topBar.graphMenu : ko.topBar.graphMenu2}
+              {saving ? tx.topBar.graphMenu : tx.topBar.graphMenu2}
             </button>
-            <button type="button" className={menuItem} data-testid="import-graph" onClick={() => { close(); input.current?.click(); }}>{ko.topBar.graphMenu3}</button>
-            <button type="button" className={menuItem} data-testid="export-graph" title={ko.topBar.graphMenuTitle} onClick={() => { close(); exportGraph(); }}>{ko.topBar.graphMenu4}</button>
-            <button type="button" className={menuItem} data-testid="tutorial-again" onClick={() => { close(); useTutorialStore.getState().start(); }}>{ko.topBar.graphMenu5}</button>
+            <button type="button" className={menuItem} data-testid="import-graph" onClick={() => { close(); input.current?.click(); }}>{tx.topBar.graphMenu3}</button>
+            <button type="button" className={menuItem} data-testid="export-graph" title={tx.topBar.graphMenuTitle} onClick={() => { close(); exportGraph(); }}>{tx.topBar.graphMenu4}</button>
+            <button type="button" className={menuItem} data-testid="tutorial-again" onClick={() => { close(); useTutorialStore.getState().start(); }}>{tx.topBar.graphMenu5}</button>
             <div className="mt-1.5 border-t border-line pt-1.5">
               {hasInput && hasOutput && (
-                <button type="button" className={menuItem} data-testid="make-tool" disabled={!saved} title={saved ? undefined : ko.team.makeToolOff} onClick={() => { close(); makeTool(); }}>{ko.team.makeTool}</button>
+                <button type="button" className={menuItem} data-testid="make-tool" disabled={!saved} title={saved ? undefined : tx.team.makeToolOff} onClick={() => { close(); makeTool(); }}>{tx.team.makeTool}</button>
               )}
               {saved && hasOutput ? (
-                <Link href={`/compare?graph=${graphId}`} className={menuItem} data-testid="compare-from-here">{ko.team.measure}</Link>
+                <Link href={`/compare?graph=${graphId}`} className={menuItem} data-testid="compare-from-here">{tx.team.measure}</Link>
               ) : graphId !== null && !dirty ? (
-                <Link href={`/experiments/new?a=${graphId}&av=${version}`} className={menuItem} data-testid="ab-from-here" title={ko.topBar.graphMenuTitle2}>{ko.topBar.graphMenu7}</Link>
+                <Link href={`/experiments/new?a=${graphId}&av=${version}`} className={menuItem} data-testid="ab-from-here" title={tx.topBar.graphMenuTitle2}>{tx.topBar.graphMenu7}</Link>
               ) : (
-                <button type="button" disabled className={menuItem} data-testid="ab-from-here" title={ko.topBar.graphMenuTitle3}>{ko.topBar.graphMenu8}</button>
+                <button type="button" disabled className={menuItem} data-testid="ab-from-here" title={tx.topBar.graphMenuTitle3}>{tx.topBar.graphMenu8}</button>
               )}
             </div>
           </div>
@@ -134,7 +134,7 @@ function BackToExperiment() {
   if (!draft || draft.b !== graphId) return null;
   return (
     <Link href={`/experiments/new?a=${draft.a}&av=${draft.av}&b=${draft.b}`} className="whitespace-nowrap rounded-field border border-line-2 px-3 py-1 text-sm text-ink hover:bg-tint-out hover:text-on-tint-out" data-testid="back-to-ab"
-      title={dirty ? ko.topBar.backToExperimentTitle : undefined}>{ko.topBar.backToExperiment}</Link>
+      title={dirty ? tx.topBar.backToExperimentTitle : undefined}>{tx.topBar.backToExperiment}</Link>
   );
 }
 
@@ -144,8 +144,8 @@ export function GraphTitle({ children }: { children?: ReactNode }) {
   const setName = useGraphStore((s) => s.setName);
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 pb-1 pt-3">
-      <Link href="/graphs" className="whitespace-nowrap text-[13.5px] text-dim hover:text-ink" data-testid="to-graphs"><span aria-hidden className="mr-1">←</span>{ko.topBar.toGraphs}</Link>
-      <input value={name} onChange={(e) => setName(e.target.value)} aria-label={ko.topBar.graphTitleAriaLabel} title={name} data-testid="graph-name"
+      <Link href="/graphs" className="whitespace-nowrap text-[13.5px] text-dim hover:text-ink" data-testid="to-graphs"><span aria-hidden className="mr-1">←</span>{tx.topBar.toGraphs}</Link>
+      <input value={name} onChange={(e) => setName(e.target.value)} aria-label={tx.topBar.graphTitleAriaLabel} title={name} data-testid="graph-name"
         style={{ width: `${[...name].length + 2}em` }}
         className="min-w-24 max-w-full text-ellipsis rounded-field bg-transparent px-2 py-1 text-[22px] font-black hover:bg-surface focus:bg-surface" />
       <GraphMenu />
@@ -174,12 +174,12 @@ export function TopBar() {
         <>
           {running && <ResourceGauge />}
           <span className="whitespace-nowrap text-[13.5px] text-dim" data-testid="save-state">
-            {version === 0 ? ko.topBar.graphMenu9 : ko.topBar.topBarActions(version)}, {saving ? ko.topBar.topBarActions2 : dirty ? ko.topBar.topBarActions3 : ko.topBar.topBarActions4}
+            {version === 0 ? tx.topBar.graphMenu9 : tx.topBar.topBarActions(version)}, {saving ? tx.topBar.topBarActions2 : dirty ? tx.topBar.topBarActions3 : tx.topBar.topBarActions4}
           </span>
           {editing ? (
             <>
-              <button type="button" className="btn-secondary" data-testid="station-close" onClick={() => openStation(null)}>{ko.topBar.topBarActions5}</button>
-              <button type="button" className="btn-primary" data-testid="station-save" disabled={!ready || saving || !dirty} title="Ctrl+S" onClick={() => void save()}>{ko.topBar.topBarActions6}</button>
+              <button type="button" className="btn-secondary" data-testid="station-close" onClick={() => openStation(null)}>{tx.topBar.topBarActions5}</button>
+              <button type="button" className="btn-primary" data-testid="station-save" disabled={!ready || saving || !dirty} title="Ctrl+S" onClick={() => void save()}>{tx.topBar.topBarActions6}</button>
             </>
           ) : (
             <RunButton />

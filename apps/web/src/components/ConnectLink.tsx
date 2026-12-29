@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRunStore } from "@/store/runStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const OPEN: Record<string, string> = { claude_code: "claude_code", codex: "codex", gemini_cli: "gemini_cli", ollama: "ollama", api: "api_keys" };
 const KEYS: Record<string, string> = { anthropic: "key:anthropic", openai: "key:openai", gemini: "key:gemini" };
@@ -15,7 +15,7 @@ export function ConnectLink({ runner, model }: { runner: string; model: string }
   if (status.available && (!provider || status.providers?.[provider])) return null;
   return (
     <p className="-mt-1 mb-3">
-      <Link href={`/connections?open=${KEYS[provider] ?? OPEN[runner]}`} target="_blank" className="text-[13px] font-bold underline" data-testid="connect-model">{ko.connections.connectModel}</Link>
+      <Link href={`/connections?open=${KEYS[provider] ?? OPEN[runner]}`} target="_blank" className="text-[13px] font-bold underline" data-testid="connect-model">{tx.connections.connectModel}</Link>
     </p>
   );
 }

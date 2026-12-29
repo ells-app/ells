@@ -1,5 +1,5 @@
 import type { GraphBody } from "./convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Recursively sorts object keys. Arrays keep their order (node/edge order is meaningful to the user). */
 export function sortKeysDeep(value: unknown): unknown {
@@ -34,12 +34,12 @@ export function parseImport(text: string): ImportResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, error: ko.graphJson.parseImportError };
+    return { ok: false, error: tx.graphJson.parseImportError };
   }
-  if (!isObj(data)) return { ok: false, error: ko.graphJson.parseImportError2 };
-  if (typeof data.name !== "string" || !data.name.trim()) return { ok: false, error: ko.graphJson.parseImportError3 };
+  if (!isObj(data)) return { ok: false, error: tx.graphJson.parseImportError2 };
+  if (typeof data.name !== "string" || !data.name.trim()) return { ok: false, error: tx.graphJson.parseImportError3 };
   if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) {
-    return { ok: false, error: ko.graphJson.parseImportError4 };
+    return { ok: false, error: tx.graphJson.parseImportError4 };
   }
   // id / version / created_at from an API response are not part of the portable format.
   return { ok: true, body: { name: data.name, nodes: data.nodes, edges: data.edges } as GraphBody };

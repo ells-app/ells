@@ -29,7 +29,7 @@ export type NodeStatus =
   | "rejected";
 
 import { fmtClock } from "./format";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type RunEvent = { type: string; run_id: string; item_index?: number; ts?: string } & Record<string, unknown>;
 
@@ -182,40 +182,40 @@ export function doneCount(view: RunView): number {
 export function attemptLabel(n: NodeView | undefined): string | null {
   if (!n || n.maxAttempts === 0) return null;
   if (n.iteration === 0 && n.status !== "running") return null;
-  return ko.runEvents.attemptLabel(n.iteration + 1, n.maxAttempts);
+  return tx.runEvents.attemptLabel(n.iteration + 1, n.maxAttempts);
 }
 
 export const STATUS_LABEL: Record<NodeStatus, string> = {
-  pending: ko.runEvents.statusLabelPending,
-  running: ko.runEvents.statusLabelRunning,
-  completed: ko.runEvents.statusLabelCompleted,
-  failed: ko.runEvents.statusLabelFailed,
-  skipped: ko.runEvents.statusLabelSkipped,
-  cancelled: ko.runEvents.statusLabelCancelled,
-  reused: ko.runEvents.statusLabelReused,
-  interrupted: ko.runEvents.statusLabelInterrupted,
-  waiting_human: ko.runEvents.statusLabelWaitingHuman,
-  waiting_resources: ko.runEvents.statusLabelWaitingResources,
-  waiting_quota: ko.runEvents.statusLabelWaitingQuota,
-  rejected: ko.runEvents.statusLabelRejected,
+  pending: tx.runEvents.statusLabelPending,
+  running: tx.runEvents.statusLabelRunning,
+  completed: tx.runEvents.statusLabelCompleted,
+  failed: tx.runEvents.statusLabelFailed,
+  skipped: tx.runEvents.statusLabelSkipped,
+  cancelled: tx.runEvents.statusLabelCancelled,
+  reused: tx.runEvents.statusLabelReused,
+  interrupted: tx.runEvents.statusLabelInterrupted,
+  waiting_human: tx.runEvents.statusLabelWaitingHuman,
+  waiting_resources: tx.runEvents.statusLabelWaitingResources,
+  waiting_quota: tx.runEvents.statusLabelWaitingQuota,
+  rejected: tx.runEvents.statusLabelRejected,
 };
 
 export const RUN_STATUS_LABEL: Record<RunStatus, string> = {
-  running: ko.runEvents.statusLabelRunning,
-  waiting_human: ko.runEvents.runStatusLabelWaitingHuman,
-  waiting_quota: ko.runEvents.statusLabelWaitingQuota,
-  completed: ko.runEvents.statusLabelCompleted,
-  failed: ko.runEvents.statusLabelFailed,
-  cancelled: ko.runEvents.statusLabelCancelled,
-  paused: ko.runEvents.runStatusLabelPaused,
-  paused_budget: ko.runEvents.runStatusLabelPausedBudget,
-  interrupted: ko.runEvents.runStatusLabelInterrupted,
+  running: tx.runEvents.statusLabelRunning,
+  waiting_human: tx.runEvents.runStatusLabelWaitingHuman,
+  waiting_quota: tx.runEvents.statusLabelWaitingQuota,
+  completed: tx.runEvents.statusLabelCompleted,
+  failed: tx.runEvents.statusLabelFailed,
+  cancelled: tx.runEvents.statusLabelCancelled,
+  paused: tx.runEvents.runStatusLabelPaused,
+  paused_budget: tx.runEvents.runStatusLabelPausedBudget,
+  interrupted: tx.runEvents.runStatusLabelInterrupted,
 };
 
 /** Top-bar text of a run waiting for a usage limit: "한도 대기 · 재개 예정 21:40". */
 export function quotaBadge(view: RunView): string {
   const at = view.resumeAt ? fmtClock(view.resumeAt) : "";
-  return at ? ko.runEvents.quotaBadge(at) : ko.runEvents.statusLabelWaitingQuota;
+  return at ? tx.runEvents.quotaBadge(at) : tx.runEvents.statusLabelWaitingQuota;
 }
 
 export const RESUMABLE: RunStatus[] = ["paused", "paused_budget", "interrupted"];

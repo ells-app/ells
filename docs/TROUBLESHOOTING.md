@@ -2,7 +2,7 @@
 
 English | [한국어](TROUBLESHOOTING.ko.md)
 
-The app's screens are Korean only for now, so button names are given in Korean.
+Button names are those of the English interface (version 0.2.0 and later). Version 0.1.0 is Korean only.
 
 ## Windows says "Windows protected your PC"
 
@@ -14,13 +14,13 @@ Choose **Keep** in the browser's download list.
 
 ## An AI shows as not connected
 
-1. Open the connections screen (**연결**).
-2. Press **연결하기** next to the AI and follow the steps.
-3. Press **다시 확인**.
+1. Open the **Connections** screen.
+2. Press **Connect** next to the AI and follow the steps.
+3. Press **Check again**.
 
 ## Practice without an AI
 
-Set the AI of a station to practice mode (**모의 실행**). It calls no model and costs nothing.
+Set the AI of a station to **Practice mode**. It calls no model and costs nothing.
 
 ## Something else is wrong
 

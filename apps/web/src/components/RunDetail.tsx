@@ -19,7 +19,7 @@ import { RunResultCard } from "./RunResultCard";
 import { RunStrip } from "./RunStrip";
 import { RunSummaryPanel } from "./RunSummaryPanel";
 import { StageResult } from "./StageResult";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 const btn = "whitespace-nowrap rounded-field border px-3 py-1 text-sm disabled:opacity-40";
@@ -33,9 +33,9 @@ function Pre({ title, text }: { title: string; text: string | null | undefined }
       <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-field border border-line bg-bg p-2 text-xs leading-relaxed">
         {value
           ? value.length > SHOWN_CHARS
-            ? ko.runDetail.pre(value.slice(0, SHOWN_CHARS), value.length - SHOWN_CHARS)
+            ? tx.runDetail.pre(value.slice(0, SHOWN_CHARS), value.length - SHOWN_CHARS)
             : value
-          : ko.runDetail.pre2}
+          : tx.runDetail.pre2}
       </pre>
     </div>
   );
@@ -49,9 +49,9 @@ function inView(r: NodeRunOut, activeItem: number | null): boolean {
 function ReplayBadge({ replayable }: { replayable: boolean | null | undefined }) {
   if (replayable == null) return null;
   return replayable ? (
-    <span className="rounded border border-line px-1.5 py-0.5 text-xs text-ink" title={ko.runDetail.replayBadgeTitle}>{ko.runDetail.replayBadge}</span>
+    <span className="rounded border border-line px-1.5 py-0.5 text-xs text-ink" title={tx.runDetail.replayBadgeTitle}>{tx.runDetail.replayBadge}</span>
   ) : (
-    <span className="rounded border border-line-2 px-1.5 py-0.5 text-xs text-ink" title={ko.runDetail.replayBadgeTitle2}>{ko.runDetail.replayBadge2}</span>
+    <span className="rounded border border-line-2 px-1.5 py-0.5 text-xs text-ink" title={tx.runDetail.replayBadgeTitle2}>{tx.runDetail.replayBadge2}</span>
   );
 }
 
@@ -62,32 +62,32 @@ function Entry({ n, kind, canRerun, onRerun, busy }: { n: NodeRunOut; kind?: str
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums text-xs">
         <span className="font-semibold text-ink">#{n.iteration + 1}</span>
         <span className={STATUS_TEXT[status] ?? "text-dim"}>{STATUS_LABEL[status] ?? n.status}</span>
-        {n.attempt > 1 && <span className="text-ink">{ko.runDetail.entry(n.attempt)}</span>}
+        {n.attempt > 1 && <span className="text-ink">{tx.runDetail.entry(n.attempt)}</span>}
         {n.nondeterministic
-          ? <span className="rounded border border-line-2 px-1.5 py-0.5 text-xs text-ink" title={n.nondeterministic} data-testid="nondeterministic">{ko.runDetail.entry2}</span>
+          ? <span className="rounded border border-line-2 px-1.5 py-0.5 text-xs text-ink" title={n.nondeterministic} data-testid="nondeterministic">{tx.runDetail.entry2}</span>
           : <ReplayBadge replayable={n.replayable} />}
         <span className="text-dim">{fmtDuration(n.duration_ms)}</span>
-        <span className="text-dim">{ko.runDetail.entry3(fmtTokens(n.tokens_in, n.tokens_out))}</span>
+        <span className="text-dim">{tx.runDetail.entry3(fmtTokens(n.tokens_in, n.tokens_out))}</span>
         {n.cost_usd ? <span className="text-dim">{fmtCost(n.cost_usd)}</span> : null}
       </div>
       {n.runner && <div className="mt-1 text-xs text-dim">{n.runner}{n.model ? `, ${n.model}` : ""}</div>}
       {n.error && <p className="mt-2 rounded-field border border-ink bg-tint-out px-2 py-1 text-xs text-on-tint-out">{n.error}</p>}
-      {n.retry_reason && <p className="mt-2 text-xs text-ink">{ko.runDetail.entry4(n.retry_reason)}</p>}
+      {n.retry_reason && <p className="mt-2 text-xs text-ink">{tx.runDetail.entry4((tx.runDetail.kinds as Record<string, string>)[n.retry_reason] ?? n.retry_reason)}</p>}
       {kind && STAGE_KINDS.includes(kind) && <div className="mt-2"><StageResult kind={kind} run={n} /></div>}
       <div className="mt-2 flex flex-col gap-2">
-        <Pre title={ko.runDetail.entryTitle} text={n.input_text} />
-        {n.rendered_prompt != null && n.rendered_prompt !== n.input_text && <Pre title={ko.runDetail.entryTitle2} text={n.rendered_prompt} />}
-        <Pre title={ko.runDetail.entryTitle3} text={n.output_text} />
+        <Pre title={tx.runDetail.entryTitle} text={n.input_text} />
+        {n.rendered_prompt != null && n.rendered_prompt !== n.input_text && <Pre title={tx.runDetail.entryTitle2} text={n.rendered_prompt} />}
+        <Pre title={tx.runDetail.entryTitle3} text={n.output_text} />
         {n.raw_response && (
           <details>
-            <summary className="cursor-pointer text-xs text-dim">{ko.runDetail.entry5}</summary>
+            <summary className="cursor-pointer text-xs text-dim">{tx.runDetail.entry5}</summary>
             <div className="mt-1"><Pre title="" text={n.raw_response} /></div>
           </details>
         )}
       </div>
       {canRerun && n.rendered_prompt != null && (
         <button type="button" disabled={busy} onClick={() => onRerun(n)} data-testid={`rerun-${n.id}`}
-          className={`${btn} mt-3 border-ink text-ink hover:bg-tint-pass hover:text-on-tint-pass`}>{ko.runDetail.entry6}</button>
+          className={`${btn} mt-3 border-ink text-ink hover:bg-tint-pass hover:text-on-tint-pass`}>{tx.runDetail.entry6}</button>
       )}
     </li>
   );
@@ -101,20 +101,20 @@ function Comparison({ original, again }: { original: NodeRunOut | undefined; aga
   return (
     <section className="border-b border-line bg-surface px-4 py-3" data-testid="comparison">
       <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
-        <span className="font-semibold">{ko.runDetail.comparison}</span>
-        <span className={sameInput ? "text-ink" : "text-ink"}>{sameInput ? ko.runDetail.comparison2 : ko.runDetail.comparison3}</span>
-        <span className={sameOutput ? "text-ink" : "text-ink"} data-testid="same-output">{sameOutput ? ko.runDetail.comparison4 : ko.runDetail.comparison5}</span>
+        <span className="font-semibold">{tx.runDetail.comparison}</span>
+        <span className={sameInput ? "text-ink" : "text-ink"}>{sameInput ? tx.runDetail.comparison2 : tx.runDetail.comparison3}</span>
+        <span className={sameOutput ? "text-ink" : "text-ink"} data-testid="same-output">{sameOutput ? tx.runDetail.comparison4 : tx.runDetail.comparison5}</span>
         <ReplayBadge replayable={again.replayable} />
-        {!sameOutput && !again.replayable && <span className="text-xs text-dim">{ko.runDetail.comparison6}</span>}
-        {!sameOutput && again.replayable && <span className="text-xs text-ink">{ko.runDetail.comparison7}</span>}
+        {!sameOutput && !again.replayable && <span className="text-xs text-dim">{tx.runDetail.comparison6}</span>}
+        {!sameOutput && again.replayable && <span className="text-xs text-ink">{tx.runDetail.comparison7}</span>}
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <div className="mb-1 tabular-nums text-xs text-dim">{ko.runDetail.comparison8(fmtDuration(original.duration_ms), fmtTokens(original.tokens_in, original.tokens_out))}</div>
+          <div className="mb-1 tabular-nums text-xs text-dim">{tx.runDetail.comparison8(fmtDuration(original.duration_ms), fmtTokens(original.tokens_in, original.tokens_out))}</div>
           <Pre title="" text={original.output_text} />
         </div>
         <div>
-          <div className="mb-1 tabular-nums text-xs text-dim">{ko.runDetail.comparison9(fmtDuration(again.duration_ms), fmtTokens(again.tokens_in, again.tokens_out))}</div>
+          <div className="mb-1 tabular-nums text-xs text-dim">{tx.runDetail.comparison9(fmtDuration(again.duration_ms), fmtTokens(again.tokens_in, again.tokens_out))}</div>
           <Pre title="" text={again.output_text ?? again.error} />
         </div>
       </div>
@@ -126,11 +126,11 @@ function Repro({ d }: { d: RunDetail }) {
   const runners = Object.entries((d.repro?.runners ?? {}) as Record<string, { version?: string; models?: Record<string, { digest?: string | null }> }>);
   return (
     <details className="text-xs">
-      <summary className="cursor-pointer text-dim">{ko.runDetail.repro}</summary>
-      <p className="mt-2 text-dim" data-testid="repro-ids">{ko.runDetail.repro2(d.id, d.graph_version, d.repro?.seed != null ? `, seed ${String(d.repro.seed)}` : "", fmtTokens(d.tokens_in, d.tokens_out))}
+      <summary className="cursor-pointer text-dim">{tx.runDetail.repro}</summary>
+      <p className="mt-2 text-dim" data-testid="repro-ids">{tx.runDetail.repro2(d.id, d.graph_version, d.repro?.seed != null ? `, seed ${String(d.repro.seed)}` : "", fmtTokens(d.tokens_in, d.tokens_out))}
       </p>
       <ul className="mt-2 flex flex-col gap-1 text-xs text-dim" data-testid="repro">
-        {runners.length === 0 && <li>{ko.runDetail.repro3}</li>}
+        {runners.length === 0 && <li>{tx.runDetail.repro3}</li>}
         {runners.map(([name, r]) => (
           <li key={name} className="">
             {name} {r.version ?? "?"}
@@ -242,9 +242,9 @@ export function RunDetailView({ runId }: { runId: string }) {
 
   const rerun = (n: NodeRunOut) => {
     const how = n.replayable
-      ? ko.runDetail.runDetailView
-      : ko.runDetail.runDetailView2;
-    if (!window.confirm(ko.runDetail.runDetailView3(how))) return;
+      ? tx.runDetail.runDetailView
+      : tx.runDetail.runDetailView2;
+    if (!window.confirm(tx.runDetail.runDetailView3(how))) return;
     void act(async () => {
       const r = await api.rerunNode(runId, n.id);
       router.push(runHref(r.id));
@@ -252,7 +252,7 @@ export function RunDetailView({ runId }: { runId: string }) {
   };
   const branch = () => {
     if (!selected) return;
-    if (!window.confirm(ko.runDetail.runDetailView4(selectedNode?.data.label || selected))) return;
+    if (!window.confirm(tx.runDetail.runDetailView4(selectedNode?.data.label || selected))) return;
     void act(async () => {
       const r = await api.branchRun(runId, selected, activeItem ?? 0);
       router.push(runHref(r.id));
@@ -266,6 +266,8 @@ export function RunDetailView({ runId }: { runId: string }) {
   const documents = useDocuments(detail && !going ? runId : null, detail?.status ?? "");
   const [howOpen, setHowOpen] = useState(false);
   const showHow = documents.length === 0 || howOpen;
+  const runners = (detail?.node_runs ?? []).flatMap((n) => (n.runner ? [n.runner] : []));
+  const practice = runners.length > 0 && runners.every((r) => r === "mock");
 
   return (
     <div className="flex h-full flex-col">
@@ -273,21 +275,22 @@ export function RunDetailView({ runId }: { runId: string }) {
           {detail && documents.length === 0 && <span className="text-sm text-dim" data-testid="run-status"><StatusText status={detail.status} /></span>}
           {detail && isResumable(detail.status as never) && (
             <button type="button" disabled={busy} data-testid="resume-from-detail" className="btn-primary"
-              onClick={() => void act(async () => { await api.resumeRun(runId); setDetail(await api.getRun(runId)); })}>{ko.runDetail.runDetailViewActions}</button>
+              onClick={() => void act(async () => { await api.resumeRun(runId); setDetail(await api.getRun(runId)); })}>{tx.runDetail.runDetailViewActions}</button>
           )}
           {going && (
             <>
-              <button type="button" disabled={busy} className="btn-secondary" onClick={() => void act(() => api.pauseRun(runId))}>{ko.runDetail.runDetailViewActions2}</button>
-              <button type="button" disabled={busy} className="btn-primary" onClick={() => void act(() => api.cancelRun(runId))}>{ko.runDetail.runDetailViewActions3}</button>
+              <button type="button" disabled={busy} className="btn-secondary" onClick={() => void act(() => api.pauseRun(runId))}>{tx.runDetail.runDetailViewActions2}</button>
+              <button type="button" disabled={busy} className="btn-primary" onClick={() => void act(() => api.cancelRun(runId))}>{tx.runDetail.runDetailViewActions3}</button>
             </>
           )}
       </>} />
       {error && <p role="alert" className="border-b border-ink bg-tint-out px-4 py-2 text-sm text-on-tint-out">{error}</p>}
+      {practice && <p className="border-b border-line-2 bg-tint-out px-4 py-2 text-sm text-on-tint-out" data-testid="practice-notice">{tx.runDetail.practice}</p>}
       {detail?.error && <p className="border-b border-ink bg-tint-out px-4 py-2 text-sm text-on-tint-out">{detail.error}</p>}
       {detail?.paused_reason && isResumable(detail.status as never) && <p className="border-b border-line-2 bg-tint-out px-4 py-2 text-sm text-on-tint-out">{detail.paused_reason}</p>}
       {detail?.kind === "node_rerun" && <Comparison original={original} again={again} />}
       {detail?.pending_human && (
-        <div className="flex items-center gap-3 border-b border-line-2 bg-tint-out px-4 py-2 text-sm text-on-tint-out">{ko.runDetail.runDetailView5}<button type="button" onClick={() => setApprovalHidden(false)} data-testid="open-approval" className={`${btn} border-line-2 hover:bg-tint-out hover:text-on-tint-out`}>{ko.runDetail.runDetailView6}</button>
+        <div className="flex items-center gap-3 border-b border-line-2 bg-tint-out px-4 py-2 text-sm text-on-tint-out">{tx.runDetail.runDetailView5}<button type="button" onClick={() => setApprovalHidden(false)} data-testid="open-approval" className={`${btn} border-line-2 hover:bg-tint-out hover:text-on-tint-out`}>{tx.runDetail.runDetailView6}</button>
         </div>
       )}
       {detail?.pending_human && !approvalHidden && (
@@ -301,7 +304,7 @@ export function RunDetailView({ runId }: { runId: string }) {
             input: detail.pending_human.input_text ?? "",
             inputTruncated: false,
           }}
-          itemText={items.length > 0 ? ko.runDetail.runDetailViewItemText(detail.pending_human.item_index + 1, items.length) : undefined}
+          itemText={items.length > 0 ? tx.runDetail.runDetailViewItemText(detail.pending_human.item_index + 1, items.length) : undefined}
           busy={busy}
           onClose={() => setApprovalHidden(true)}
           onDecide={(decision, note) =>
@@ -318,11 +321,11 @@ export function RunDetailView({ runId }: { runId: string }) {
           {detail && (
             <p className="text-sm text-dim" data-testid="run-status">
               <StatusText status={detail.status} />
-              {detail.finished_at && `, ${ko.team.took(fmtSeconds(runDurationMs(detail.started_at, detail.finished_at)))}`}
+              {detail.finished_at && `, ${tx.team.took(fmtSeconds(runDurationMs(detail.started_at, detail.finished_at)))}`}
             </p>
           )}
           <Documents runId={runId} documents={documents} />
-          <button type="button" className="self-start text-sm font-bold underline" aria-expanded={howOpen} data-testid="how-made" onClick={() => setHowOpen(!howOpen)}>{ko.team.howMade}</button>
+          <button type="button" className="self-start text-sm font-bold underline" aria-expanded={howOpen} data-testid="how-made" onClick={() => setHowOpen(!howOpen)}>{tx.team.howMade}</button>
         </div>
       )}
       {showHow && detail && graph && (
@@ -330,7 +333,7 @@ export function RunDetailView({ runId }: { runId: string }) {
           <RunStrip title={detail.name || detail.graph_name || detail.graph_id} day={fmtDay(detail.started_at)} notes={results}
             about={<div className="mt-3 flex flex-wrap items-start gap-x-4 gap-y-1 text-xs">
               {detail.kind !== "run" && <span>{RUN_KIND_LABEL[detail.kind ?? "run"]}{detail.parent_node_id ? `, ${graph.nodes.find((n) => n.id === detail.parent_node_id)?.data.label || detail.parent_node_id}` : ""}</span>}
-              {detail.parent_run_id && <Link href={runHref(detail.parent_run_id)} className="underline">{ko.runDetail.runDetailViewAbout}</Link>}
+              {detail.parent_run_id && <Link href={runHref(detail.parent_run_id)} className="underline">{tx.runDetail.runDetailViewAbout}</Link>}
               <Repro d={detail} />
             </div>} nodes={graph.nodes} edges={graph.edges} status={nodeStatus} current={selected} onPick={setSelected} />
           <RunResultCard detail={detail} kinds={kinds} />
@@ -339,7 +342,7 @@ export function RunDetailView({ runId }: { runId: string }) {
       {showHow && (
       <div className="flex h-[680px] border-y border-line">
         <main className="relative min-w-0 flex-1" data-testid="history-canvas">
-          {!graph && !error && <p className="p-6 text-dim">{ko.runDetail.runDetailView7}</p>}
+          {!graph && !error && <p className="p-6 text-dim">{tx.runDetail.runDetailView7}</p>}
           {graph && (
             <HistoryCanvas key={`${graphId}-${graphVersion}`} nodes={graph.nodes} edges={graph.edges} status={nodeStatus} passes={passes} results={results} selectedId={selected} onSelect={setSelected} />
           )}
@@ -347,14 +350,14 @@ export function RunDetailView({ runId }: { runId: string }) {
         <aside className="w-[28rem] shrink-0 overflow-y-auto border-l border-line bg-surface p-4 text-sm" data-testid="timeline">
           {!selected && (
             <div className="flex flex-col gap-4">
-              <p className="text-dim">{ko.runDetail.runDetailView8}</p>
+              <p className="text-dim">{tx.runDetail.runDetailView8}</p>
               {detail && (
                 <RunSummaryPanel items={items} exports={detail.exports ?? []} selectedItem={activeItem} onSelectItem={setPickedItem}
                   totals={{ calls: detail.calls, tokensIn: detail.tokens_in ?? 0, tokensOut: detail.tokens_out ?? 0, costUsd: detail.cost_usd ?? 0 }} />
               )}
               {detail && (detail.checkpoints?.length ?? 0) > 0 && (
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-dim">{ko.runDetail.runDetailView9}</h3>
+                  <h3 className="mb-1 text-xs font-semibold text-dim">{tx.runDetail.runDetailView9}</h3>
                   <ul className="text-xs text-dim">
                     {(detail.checkpoints ?? []).map((c) => (
                       <li key={c.id}>{fmtTime(c.created_at)}, {c.reason}{c.node_id ? `, ${c.node_id}` : ""}</li>
@@ -369,15 +372,15 @@ export function RunDetailView({ runId }: { runId: string }) {
               <div className="mb-3 flex items-center gap-2">
                 <h2 className="min-w-0 flex-1 truncate text-base font-semibold">
                   {selectedNode?.data.label || selected}
-                  {activeItem !== null && <span className="ml-2 text-xs font-normal text-dim">{ko.runDetail.runDetailView10(activeItem + 1, items.length)}</span>}
+                  {activeItem !== null && <span className="ml-2 text-xs font-normal text-dim">{tx.runDetail.runDetailView10(activeItem + 1, items.length)}</span>}
                 </h2>
                 {!(selectedNode && STAGE_KINDS.includes(selectedNode.data.kind)) && ( // a stage node runs once after the items: there is no item to branch from
-                  <button type="button" disabled={busy || going} onClick={branch} data-testid="branch" title={ko.runDetail.runDetailViewTitle}
-                    className={`${btn} border-line-2 text-ink hover:bg-tint-out hover:text-on-tint-out`}>{ko.runDetail.runDetailView11}</button>
+                  <button type="button" disabled={busy || going} onClick={branch} data-testid="branch" title={tx.runDetail.runDetailViewTitle}
+                    className={`${btn} border-line-2 text-ink hover:bg-tint-out hover:text-on-tint-out`}>{tx.runDetail.runDetailView11}</button>
                 )}
               </div>
               {entries.length === 0 ? (
-                <p className="text-dim">{ko.runDetail.runDetailView12}</p>
+                <p className="text-dim">{tx.runDetail.runDetailView12}</p>
               ) : (
                 <ol className="flex flex-col gap-3">
                   {entries.map((n) => (

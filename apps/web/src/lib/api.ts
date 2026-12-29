@@ -36,10 +36,11 @@ import type {
   TemplateInfo,
 } from "@/lib/convert";
 import type { components } from "@/types/api";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
+import { ENGINE_URL } from "./engineUrl";
 
 // The engine's origin ("" = the page's own, in the installed app). Everything it answers lives under /api.
-export const ENGINE_URL = `${process.env.NEXT_PUBLIC_ENGINE_URL ?? "http://localhost:8765"}/api`;
+export { ENGINE_URL };
 
 export class ApiError extends Error {
   constructor(
@@ -60,7 +61,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     // Network failure: the engine is not running (or CORS blocked it).
-    throw new ApiError(0, ko.api.request(ENGINE_URL));
+    throw new ApiError(0, tx.api.request(ENGINE_URL));
   }
   if (!res.ok) {
     const text = await res.text();
@@ -72,7 +73,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
     // The engine's own sentence when it gave one; never the raw response body.
     const said = typeof detail === "string" ? detail : (detail as { message?: unknown } | undefined)?.message;
-    throw new ApiError(res.status, typeof said === "string" ? said : ko.api.request2(res.status), detail);
+    throw new ApiError(res.status, typeof said === "string" ? said : tx.api.request2(res.status), detail);
   }
   if (res.status === 204) return undefined as T;
   return worded((await res.json()) as T);
@@ -178,6 +179,8 @@ export const api = {
     request<components["schemas"]["ManageResult"]>("/records/manage", { method: "POST", body: JSON.stringify(body) }),
   about: () => request<components["schemas"]["About"]>("/about"),
   openDataFolder: () => request<void>("/about/open-data-folder", { method: "POST" }),
+  checkUpdate: () => request<components["schemas"]["Update"]>("/about/check-update", { method: "POST" }),
+  practise: (templateId: string) => request<components["schemas"]["RunSummary"]>(`/templates/${encodeURIComponent(templateId)}/practice`, { method: "POST" }),
   exportInfo: (id: string) => request<components["schemas"]["ExportInfo"]>(`/runs/${encodeURIComponent(id)}/export/info`),
   renameRun: (id: string, name: string) =>
     request<RunSummary>(`/runs/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ name }) }),

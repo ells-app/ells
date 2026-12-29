@@ -3,7 +3,7 @@ import type { GraphBody } from "./convert";
 import { borrowLayout } from "./groups";
 import type { RunStatus } from "./runEvents";
 import { RUN_STATUS_LABEL } from "./runEvents";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const KEY = "agentloom.opened"; // graph id -> ISO time it was last opened in this browser
 
@@ -39,8 +39,8 @@ type Run = { id: string; graph_id: string; status: string };
 /** One word for the newest run of a graph (`runs` come newest first): a round says whether it was promoted. */
 export function lastResult(graphId: string, runs: Run[], promoted: Record<string, boolean | null | undefined>): string {
   const run = runs.find((r) => r.graph_id === graphId);
-  if (!run) return ko.graphList.neverRun;
+  if (!run) return tx.graphList.neverRun;
   const decided = promoted[run.id];
   if (run.status !== "completed") return RUN_STATUS_LABEL[run.status as RunStatus] ?? run.status;
-  return decided == null ? ko.graphList.done : decided ? ko.runsList.row : ko.runsList.row2;
+  return decided == null ? tx.graphList.done : decided ? tx.runsList.row : tx.runsList.row2;
 }

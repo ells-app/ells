@@ -14,9 +14,9 @@ import {
 } from "@/lib/schemaFields";
 import { NamedInput } from "./NamedInput";
 import { inputCls } from "./ui";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
-const TYPE_NAMES: Record<string, string> = { string: ko.schemaEditor.typeNamesString, number: ko.schemaEditor.typeNamesNumber, integer: ko.schemaEditor.typeNamesInteger, boolean: ko.schemaEditor.typeNamesBoolean, array: ko.schemaEditor.typeNamesArray, object: ko.schemaEditor.typeNamesObject, enum: ko.schemaEditor.typeNamesEnum };
+const TYPE_NAMES: Record<string, string> = { string: tx.schemaEditor.typeNamesString, number: tx.schemaEditor.typeNamesNumber, integer: tx.schemaEditor.typeNamesInteger, boolean: tx.schemaEditor.typeNamesBoolean, array: tx.schemaEditor.typeNamesArray, object: tx.schemaEditor.typeNamesObject, enum: tx.schemaEditor.typeNamesEnum };
 const typeOptions = FIELD_TYPES.map((t) => <option key={t} value={t}>{TYPE_NAMES[t] ?? t}</option>);
 const itemOptions = [...SCALARS, "object"].map((t) => <option key={t} value={t}>{TYPE_NAMES[t] ?? t}</option>);
 
@@ -29,27 +29,27 @@ function FieldRows({ fields, onChange, depth = 0, compact }: { fields: Field[]; 
           <div className="flex items-center gap-1">
             <NamedInput
               value={f.name}
-              placeholder={ko.schemaEditor.fieldRowsPlaceholder}
-              aria-label={ko.schemaEditor.fieldRowsPlaceholder}
+              placeholder={tx.schemaEditor.fieldRowsPlaceholder}
+              aria-label={tx.schemaEditor.fieldRowsPlaceholder}
               data-testid="schema-field-name"
               onChange={(name) => patch(i, { name })}
               className={`${inputCls} min-w-0 flex-1`}
             />
             <select
               value={f.type}
-              aria-label={ko.schemaEditor.fieldRowsAriaLabel}
+              aria-label={tx.schemaEditor.fieldRowsAriaLabel}
               onChange={(e) => patch(i, { type: e.target.value as FieldType })}
               className={`${inputCls} w-24 shrink-0`}
             >
               {typeOptions}
             </select>
             {!compact && (
-              <label className="flex shrink-0 items-center gap-0.5 text-xs text-dim" title={ko.schemaEditor.fieldRowsTitle}>
-                <input type="checkbox" checked={f.required} onChange={(e) => patch(i, { required: e.target.checked })} />{ko.schemaEditor.fieldRows}</label>
+              <label className="flex shrink-0 items-center gap-0.5 text-xs text-dim" title={tx.schemaEditor.fieldRowsTitle}>
+                <input type="checkbox" checked={f.required} onChange={(e) => patch(i, { required: e.target.checked })} />{tx.schemaEditor.fieldRows}</label>
             )}
             <button
               type="button"
-              aria-label={ko.schemaEditor.fieldRowsAriaLabel2}
+              aria-label={tx.schemaEditor.fieldRowsAriaLabel2}
               onClick={() => onChange(fields.filter((_, j) => j !== i))}
               className="shrink-0 rounded px-1.5 text-dim hover:bg-line hover:text-ink"
             >
@@ -61,16 +61,16 @@ function FieldRows({ fields, onChange, depth = 0, compact }: { fields: Field[]; 
               // defaultValue + blur: the comma-separated text must stay as typed while editing
               key={f.values.join("\u0000")}
               defaultValue={f.values.join(", ")}
-              placeholder={ko.schemaEditor.fieldRowsPlaceholder2}
-              aria-label={ko.schemaEditor.fieldRowsAriaLabel3}
+              placeholder={tx.schemaEditor.fieldRowsPlaceholder2}
+              aria-label={tx.schemaEditor.fieldRowsAriaLabel3}
               onBlur={(e) => patch(i, { values: e.target.value.split(",").map((v) => v.trim()).filter(Boolean) })}
               className={`${inputCls} mt-1 text-xs`}
             />
           )}
           {f.type === "array" && (
-            <div className="mt-1 flex items-center gap-1 text-xs text-dim">{ko.schemaEditor.fieldRows2}<select
+            <div className="mt-1 flex items-center gap-1 text-xs text-dim">{tx.schemaEditor.fieldRows2}<select
                 value={f.itemType}
-                aria-label={ko.schemaEditor.fieldRowsAriaLabel4}
+                aria-label={tx.schemaEditor.fieldRowsAriaLabel4}
                 onChange={(e) => patch(i, { itemType: e.target.value as ItemType })}
                 className={`${inputCls} w-24`}
               >
@@ -96,7 +96,7 @@ function AddButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       className="rounded-field border border-dashed border-line px-2 py-1 text-xs text-dim hover:border-ink hover:text-ink"
-    >{ko.schemaEditor.addButton}</button>
+    >{tx.schemaEditor.addButton}</button>
   );
 }
 
@@ -133,7 +133,7 @@ export function SchemaEditor({ schema, onChange, compact }: { schema: unknown; o
     }
     try {
       const parsed: unknown = JSON.parse(text);
-      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(ko.schemaEditor.schemaEditor);
+      if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error(tx.schemaEditor.schemaEditor);
       setRawError(null);
       onChange(parsed as Schema);
     } catch (e) {
@@ -149,17 +149,17 @@ export function SchemaEditor({ schema, onChange, compact }: { schema: unknown; o
       {/* The station editor shows the field rows alone; the raw form stays for schemas rows cannot show. */}
       {(!compact || fields === null) && (
       <div className="flex gap-1 border-b border-line">
-        <button type="button" className={tabCls(tab === "rows")} onClick={() => openTab("rows")}>{ko.schemaEditor.schemaEditor2}</button>
-        <button type="button" className={tabCls(tab === "raw")} onClick={() => openTab("raw")}>{ko.schemaEditor.schemaEditor3}</button>
+        <button type="button" className={tabCls(tab === "rows")} onClick={() => openTab("rows")}>{tx.schemaEditor.schemaEditor2}</button>
+        <button type="button" className={tabCls(tab === "raw")} onClick={() => openTab("raw")}>{tx.schemaEditor.schemaEditor3}</button>
       </div>
       )}
       <div className="pt-2">
         {tab === "rows" && fields === null && (
-          <p className="text-xs text-ink">{ko.schemaEditor.schemaEditor4}</p>
+          <p className="text-xs text-ink">{tx.schemaEditor.schemaEditor4}</p>
         )}
         {tab === "rows" && fields !== null && (
           <>
-            {fields.length === 0 && !compact && <p className="mb-2 text-xs text-dim">{ko.schemaEditor.schemaEditor5}</p>}
+            {fields.length === 0 && !compact && <p className="mb-2 text-xs text-dim">{tx.schemaEditor.schemaEditor5}</p>}
             <FieldRows compact={compact} fields={fields} onChange={editRows} />
             <AddButton onClick={() => editRows([...fields, newField()])} />
           </>
@@ -170,15 +170,15 @@ export function SchemaEditor({ schema, onChange, compact }: { schema: unknown; o
               value={rawText}
               rows={10}
               spellCheck={false}
-              aria-label={ko.schemaEditor.schemaEditorAriaLabel}
+              aria-label={tx.schemaEditor.schemaEditorAriaLabel}
               data-testid="schema-raw"
               onChange={(e) => editRaw(e.target.value)}
               className={`${inputCls} resize-y text-xs`}
             />
             {rawError ? (
-              <p className="mt-1 text-xs text-ink">{ko.schemaEditor.schemaEditor6(rawError)}</p>
+              <p className="mt-1 text-xs text-ink">{tx.schemaEditor.schemaEditor6(rawError)}</p>
             ) : (
-              <p className="mt-1 text-xs text-dim">{ko.schemaEditor.schemaEditor7}</p>
+              <p className="mt-1 text-xs text-dim">{tx.schemaEditor.schemaEditor7}</p>
             )}
           </>
         )}

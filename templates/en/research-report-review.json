@@ -1,0 +1,175 @@
+{
+  "name": "Research report review team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Put in report",
+      "config": {
+        "kind": "file"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "logic",
+      "type": "session",
+      "label": "Logic review",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the research report and check that the hypothesis, method, results and conclusion follow from one another. Point to the sentences where the chain breaks and say why."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "design",
+      "type": "session",
+      "label": "Experiment design review",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Review the experiment design of the report. Look at control of variables, repeated measurement, number of measurements and error, and write suggestions that can be applied right away."
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    },
+    {
+      "id": "style",
+      "type": "session",
+      "label": "Sentence polish",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Review the sentences of the report. Pick the vague or awkward ones and give a fixed sentence with each."
+      },
+      "position": {
+        "x": 720,
+        "y": 0
+      }
+    },
+    {
+      "id": "summary",
+      "type": "session",
+      "label": "Combined feedback",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the report and the three reviews and write a feedback document for the student. Under a title, go through logic, experiment design, sentences and overall in that order, and pick the three things to fix first. Do not invent points that are not in the reviews."
+      },
+      "position": {
+        "x": 960,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Output",
+      "config": {
+        "title": "Combined feedback"
+      },
+      "position": {
+        "x": 1200,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_logic",
+      "source": "input",
+      "target": "logic",
+      "type": "handoff",
+      "config": {
+        "as": "report"
+      }
+    },
+    {
+      "id": "e_logic_design",
+      "source": "logic",
+      "target": "design",
+      "type": "handoff",
+      "config": {
+        "as": "Logic review"
+      }
+    },
+    {
+      "id": "e_input_design",
+      "source": "input",
+      "target": "design",
+      "type": "handoff",
+      "config": {
+        "as": "report"
+      }
+    },
+    {
+      "id": "e_design_style",
+      "source": "design",
+      "target": "style",
+      "type": "handoff",
+      "config": {
+        "as": "Experiment design review"
+      }
+    },
+    {
+      "id": "e_input_style",
+      "source": "input",
+      "target": "style",
+      "type": "handoff",
+      "config": {
+        "as": "report"
+      }
+    },
+    {
+      "id": "e_input_summary",
+      "source": "input",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "report"
+      }
+    },
+    {
+      "id": "e_logic_summary",
+      "source": "logic",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "Logic review"
+      }
+    },
+    {
+      "id": "e_design_summary",
+      "source": "design",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "Experiment design review"
+      }
+    },
+    {
+      "id": "e_style_summary",
+      "source": "style",
+      "target": "summary",
+      "type": "handoff",
+      "config": {
+        "as": "sentence review"
+      }
+    },
+    {
+      "id": "e_summary_output",
+      "source": "summary",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+Errors put into the 3 sample papers on purpose (the key for a person checking the grading. It is not copied into the dataset folder.)
+
+paper01-coffee-sleep.md
+  1. Takes a correlation from an observational study as causation ("drinking a lot of coffee shortens sleep").
+  2. Generalizes 84 self-selected undergraduates of one university to "students across the country" (sampling bias, overgeneralization).
+  (Number check: 19 with 3+ cups and 33 with 1 or less are parts of the 84, so there is no contradiction.)
+
+paper02-study-app.md
+  1. Concludes "proven" from a before/after comparison with no control group (cannot be told apart from maturation or practice effects).
+  2. Misreads the p-value as "a 96% probability that it works". p = 0.04 is the probability of a result like this if the null hypothesis is true.
+
+paper03-urban-green.md
+  1. Generalizes an unadjusted simple regression on 12 cities to "applies as it is to every city in the world" (confounders not adjusted).
+  2. Extrapolates out of range: predicts "50 more points of green space, 4.0°C lower" beyond the observed range (9 to 41%).
+  (Note: the 1.8°C gap between the greenest and least green city compares only two cities, so it does not directly contradict the slope.)

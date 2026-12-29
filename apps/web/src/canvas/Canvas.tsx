@@ -28,7 +28,7 @@ import { StationNames } from "./StationNames";
 import { useSubwayMap } from "./useSubwayMap";
 import { CanvasChrome } from "./CanvasChrome";
 import { useDrawn, useDrawnRef, useFitAll } from "./useFitAll";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 // Declared at module level so the object identities are stable across renders (React Flow perf rule).
 const nodeTypes = { agent: AgentNodeComponent };
@@ -245,14 +245,14 @@ function CanvasInner() {
     <div className="flex h-full w-full flex-col">
       <GraphTitle>
         {!starting && <>
-        {!map_ && <button type="button" className="btn-secondary" data-testid="add-station" disabled={locked} onClick={() => openAdd()}>{ko.canvas.canvasInner}</button>}
-        <div className="segmented" role="group" aria-label={ko.canvas.canvasInnerAriaLabel}>
-          <button type="button" aria-pressed={view === "free"} data-testid="view-free" onClick={() => show("free")}>{ko.canvas.canvasInner2}</button>
-          <button type="button" aria-pressed={view === "map"} data-testid="view-map" onClick={() => show("map")}>{ko.canvas.canvasInner3}</button>
+        {!map_ && <button type="button" className="btn-secondary" data-testid="add-station" disabled={locked} onClick={() => openAdd()}>{tx.canvas.canvasInner}</button>}
+        <div className="segmented" role="group" aria-label={tx.canvas.canvasInnerAriaLabel}>
+          <button type="button" aria-pressed={view === "free"} data-testid="view-free" onClick={() => show("free")}>{tx.canvas.canvasInner2}</button>
+          <button type="button" aria-pressed={view === "map"} data-testid="view-map" onClick={() => show("map")}>{tx.canvas.canvasInner3}</button>
         </div>
         {!map_ && (
           <button type="button" className="btn-secondary" data-testid="tidy" disabled={locked || !nodes.length} onClick={() => void tidy()}>
-            {pinned ? ko.canvas.canvasInner4(pinned) : ko.canvas.canvasInner5}
+            {pinned ? tx.canvas.canvasInner4(pinned) : tx.canvas.canvasInner5}
           </button>
         )}
         </>}
@@ -299,7 +299,7 @@ function CanvasInner() {
         </ViewportPortal>
       </ReactFlow>
       {!map_ && !locked && unlinkedCount(nodes, edges) >= 2 && (
-        <p data-testid="unlinked-hint" className="pointer-events-none absolute bottom-16 left-1/2 z-10 w-max max-w-[80%] -translate-x-1/2 rounded-full border border-line bg-surface px-4 py-1.5 text-[13px] text-dim">{ko.canvas.linkHelp}</p>
+        <p data-testid="unlinked-hint" className="pointer-events-none absolute bottom-16 left-1/2 z-10 w-max max-w-[80%] -translate-x-1/2 rounded-full border border-line bg-surface px-4 py-1.5 text-[13px] text-dim">{tx.canvas.linkHelp}</p>
       )}
       <LinkHint />
       {!nodes.length && !adding && <StartScreen />}

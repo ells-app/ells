@@ -5,7 +5,7 @@
 `ells` runs a team without the web page and clears out old records. It comes with a **source install** only
 ([Run from source](../README.md#run-from-source)). The installer does not add it.
 
-Run the commands in the repository folder. Its messages are in Korean for now.
+Run the commands in the repository folder. Its messages follow the language chosen in the settings (Windows' language until you choose).
 
 | Command | What it does |
 |---|---|

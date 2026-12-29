@@ -8,7 +8,7 @@ import { MapHelp } from "./MapHelp";
 import { RunSummaryPanel } from "./RunSummaryPanel";
 import { StationCard } from "./StationCard";
 import { useStartScreen } from "./useStartScreen";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const card = "shrink-0 rounded-panel bg-surface px-[22px] py-5";
 
@@ -34,10 +34,10 @@ function LineOptions() {
   const row = "flex min-h-10 cursor-pointer items-center gap-2.5";
   return (
     <div className={card}>
-      <h2 className="panel-title mb-1.5">{ko.inspector.lineOptions}</h2>
-      <label className={row}><input type="radio" className="size-[18px] accent-ink" checked readOnly />{ko.inspector.lineOptions2}</label>
-      <label className={row}><input type="checkbox" className="size-[18px] accent-ink" checked={align} data-testid="opt-align" onChange={(e) => set({ align: e.target.checked })} />{ko.inspector.lineOptions3}</label>
-      <label className={row}><input type="checkbox" className="size-[18px] accent-ink" checked={grid} data-testid="opt-grid" onChange={(e) => set({ grid: e.target.checked })} />{ko.inspector.lineOptions4}</label>
+      <h2 className="panel-title mb-1.5">{tx.inspector.lineOptions}</h2>
+      <label className={row}><input type="radio" className="size-[18px] accent-ink" checked readOnly />{tx.inspector.lineOptions2}</label>
+      <label className={row}><input type="checkbox" className="size-[18px] accent-ink" checked={align} data-testid="opt-align" onChange={(e) => set({ align: e.target.checked })} />{tx.inspector.lineOptions3}</label>
+      <label className={row}><input type="checkbox" className="size-[18px] accent-ink" checked={grid} data-testid="opt-grid" onChange={(e) => set({ grid: e.target.checked })} />{tx.inspector.lineOptions4}</label>
       <div className="mt-2">
         <MapHelp />
       </div>
@@ -72,7 +72,7 @@ export function Inspector() {
       {(looking || (!node && !edge)) && <CurrentRunSummary />}
       {looking ? <div className={card}><MapHelp /></div> : <LineOptions />}
       <p className="shrink-0 rounded-panel bg-tint-pass text-on-tint-pass px-[22px] py-[18px] text-[13px] leading-relaxed">
-        {looking ? ko.inspector.inspector : ko.inspector.inspector2}
+        {looking ? tx.inspector.inspector : tx.inspector.inspector2}
       </p>
     </aside>
   );

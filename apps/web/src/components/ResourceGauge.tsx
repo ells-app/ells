@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { ResourcesOut } from "@/lib/convert";
 import { readGauge } from "@/lib/resources";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const BAR = { ok: "bg-ink", warn: "bg-line-2", danger: "bg-ink", muted: "bg-line" } as const;
 
@@ -35,7 +35,7 @@ export function ResourceGauge() {
         <span className={`block h-full ${BAR[g.tone]}`} style={{ width: `${Math.min(100, Math.round((g.ratio ?? 0) * 100))}%` }} data-testid="vram-bar" />
       </span>
       <span className="text-xs text-dim" data-testid="vram-label">{g.label}</span>
-      {res.waiting > 0 && <span className="text-xs text-ink" data-testid="vram-waiting">{ko.resourceGauge.resourceGauge(res.waiting)}</span>}
+      {res.waiting > 0 && <span className="text-xs text-ink" data-testid="vram-waiting">{tx.resourceGauge.resourceGauge(res.waiting)}</span>}
     </Link>
   );
 }

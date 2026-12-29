@@ -16,7 +16,7 @@ import { RoleBox, RoleStart, WritingGuide } from "./RoleHelp";
 import { SchemaEditor } from "./SchemaEditor";
 import { TemplateBox } from "./TemplateBox";
 import { NumberInput, Row, Select, TextInput } from "./ui";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const label = "mb-1.5 block text-[13px] font-bold";
 
@@ -63,10 +63,10 @@ export function StationSession({ node }: { node: AgentNode }) {
   return (
     <>
       <div>
-          <span className={label}>{ko.stationSession.stationSession}</span>
+          <span className={label}>{tx.stationSession.stationSession}</span>
           {typing ? (
             <span className="block" onBlur={() => setTyping(false)}>
-              <TextInput value={str("model")} onChange={(v) => patch(id, { model: v })} testId="model-input" placeholder={ko.stationSession.stationSessionPlaceholder} />
+              <TextInput value={str("model")} onChange={(v) => patch(id, { model: v })} testId="model-input" placeholder={tx.stationSession.stationSessionPlaceholder} />
             </span>
           ) : (
             <ModelPicker runner={runner} model={str("model")} ollama={ollama} testId="model-select" manual
@@ -78,7 +78,7 @@ export function StationSession({ node }: { node: AgentNode }) {
           )}
       </div>
 
-      <label htmlFor="station-role" className={`${label} mt-5`}>{ko.stationSession.stationSession2}</label>
+      <label htmlFor="station-role" className={`${label} mt-5`}>{tx.stationSession.stationSession2}</label>
       {!str("role") && (
         <RoleStart node={node} inputs={[...labels].map(([name, shown]) => (aliases.get(shown) === name ? shown : name))}
           onFilled={() => setFilled((n) => n + 1)}
@@ -93,7 +93,7 @@ export function StationSession({ node }: { node: AgentNode }) {
       )}
       {labels.size > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <span className="text-[12.5px] text-dim">{ko.stationSession.stationSession3}</span>
+          <span className="text-[12.5px] text-dim">{tx.stationSession.stationSession3}</span>
           {[...labels].map(([name, shown]) => {
             // The screen name alone when it stands for this connection; otherwise the input name, which always works.
             const written = aliases.get(shown) === name ? shown : name;
@@ -110,7 +110,7 @@ export function StationSession({ node }: { node: AgentNode }) {
       <WritingGuide />
 
       <details className="mt-3" data-testid="template-fold">
-        <summary className="cursor-pointer text-[13px] text-dim hover:text-ink">{ko.stationSession.stationSession6(str("input_template").trim() ? ko.stationSession.stationSession4 : ko.stationSession.stationSession5)}</summary>
+        <summary className="cursor-pointer text-[13px] text-dim hover:text-ink">{tx.stationSession.stationSession6(str("input_template").trim() ? tx.stationSession.stationSession4 : tx.stationSession.stationSession5)}</summary>
         <div className="mt-2">
           <TemplateBox value={str("input_template")} labels={labels} rows={6} onChange={(v) => patch(id, { input_template: v })} />
         </div>
@@ -118,9 +118,9 @@ export function StationSession({ node }: { node: AgentNode }) {
 
       <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start gap-6">
         <div className="min-w-0">
-          <span className={label}>{ko.stationSession.stationSession7}</span>
+          <span className={label}>{tx.stationSession.stationSession7}</span>
           <p className="mb-2 text-[12.5px] text-dim">
-            {str("output_format") === "json" ? ko.stationSession.stationSession8 : ko.stationSession.stationSession9}
+            {str("output_format") === "json" ? tx.stationSession.stationSession8 : tx.stationSession.stationSession9}
           </p>
           <SchemaEditor key={`${id}:${filled}`} compact schema={str("output_format") === "json" ? cfg.output_schema : undefined}
             onChange={(s) => patch(id, { output_schema: s, output_format: s ? "json" : "text" })} />
@@ -129,22 +129,22 @@ export function StationSession({ node }: { node: AgentNode }) {
       </div>
 
       <details className="mt-5">
-        <summary className="cursor-pointer text-[13px] text-dim hover:text-ink">{ko.stationSession.stationSession10}</summary>
+        <summary className="cursor-pointer text-[13px] text-dim hover:text-ink">{tx.stationSession.stationSession10}</summary>
         <div className="mt-2">
-          <Row label={ko.stationSession.stationSessionLabel} hint={ko.stationSession.stationSessionHint}>
+          <Row label={tx.stationSession.stationSessionLabel} hint={tx.stationSession.stationSessionHint}>
             <Select value={runner} testId="runner-select" onChange={(v) => patch(id, { runner: v, model: defaultModel(v) })} options={RUN_MODES} />
           </Row>
           <div className="grid grid-cols-2 gap-3">
-            <Row label={ko.stationSession.stationSessionLabel2}>
+            <Row label={tx.stationSession.stationSessionLabel2}>
               <NumberInput value={typeof params.temperature === "number" ? params.temperature : undefined}
-                onChange={(v) => setParam("temperature", v)} min={0} step={0.1} placeholder={ko.stationSession.stationSessionPlaceholder2} testId="param-temperature" />
+                onChange={(v) => setParam("temperature", v)} min={0} step={0.1} placeholder={tx.stationSession.stationSessionPlaceholder2} testId="param-temperature" />
             </Row>
-            <Row label={ko.stationSession.stationSessionLabel3}>
+            <Row label={tx.stationSession.stationSessionLabel3}>
               <NumberInput value={typeof params.seed === "number" ? params.seed : undefined}
-                onChange={(v) => setParam("seed", v)} step={1} placeholder={ko.stationSession.stationSessionPlaceholder3} testId="param-seed" />
+                onChange={(v) => setParam("seed", v)} step={1} placeholder={tx.stationSession.stationSessionPlaceholder3} testId="param-seed" />
             </Row>
           </div>
-          <Row label={ko.stationSession.stationSessionLabel4} hint={ko.stationSession.stationSessionHint2}>
+          <Row label={tx.stationSession.stationSessionLabel4} hint={tx.stationSession.stationSessionHint2}>
             <TextInput value={str("workdir")} onChange={(v) => patch(id, { workdir: v || undefined })} placeholder="shared" />
           </Row>
         </div>

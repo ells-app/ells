@@ -1,17 +1,17 @@
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Display helpers for the run history screens. */
 
 export function fmtDuration(ms: number): string {
   if (ms < 1000) return `${Math.round(ms)}ms`;
   const s = ms / 1000;
-  if (s < 60) return ko.format.fmtDuration(s.toFixed(s < 10 ? 2 : 1));
+  if (s < 60) return tx.format.fmtDuration(s.toFixed(s < 10 ? 2 : 1));
   const m = Math.floor(s / 60);
-  return ko.format.fmtDuration2(m, Math.round(s - m * 60));
+  return tx.format.fmtDuration2(m, Math.round(s - m * 60));
 }
 
 /** A duration in whole seconds or minutes, for a sentence: at least one second. */
-export const fmtSeconds = (ms: number): string => (ms < 59_500 ? ko.format.fmtDuration(String(Math.max(1, Math.round(ms / 1000)))) : fmtDuration(ms));
+export const fmtSeconds = (ms: number): string => (ms < 59_500 ? tx.format.fmtDuration(String(Math.max(1, Math.round(ms / 1000)))) : fmtDuration(ms));
 
 /** Wall-clock time of a run: finished - started, or "until now" while it is still going. */
 export function runDurationMs(startedAt: string, finishedAt?: string | null, now = Date.now()): number {
@@ -23,7 +23,7 @@ export function fmtTime(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
   const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return tx.format.fmtTime(d.getFullYear(), d.getMonth() + 1, d.getDate(), `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`);
 }
 
 /** "21:40": the clock time of an instant, in the local time zone (a usage limit that lifts today or tomorrow). */
@@ -47,18 +47,18 @@ export function fmtCost(usd: number | null | undefined): string {
 }
 
 export function fmtTokens(tokensIn: number, tokensOut: number): string {
-  return `${tokensIn.toLocaleString("ko-KR")} / ${tokensOut.toLocaleString("ko-KR")}`;
+  return `${tokensIn.toLocaleString(tx.locale)} / ${tokensOut.toLocaleString(tx.locale)}`;
 }
 
 export const RUN_KIND_LABEL: Record<string, string> = {
-  run: ko.format.runKindLabelRun,
-  node_rerun: ko.format.runKindLabelNodeRerun,
-  branch: ko.format.runKindLabelBranch,
-  judge: ko.format.runKindLabelJudge,
+  run: tx.format.runKindLabelRun,
+  node_rerun: tx.format.runKindLabelNodeRerun,
+  branch: tx.format.runKindLabelBranch,
+  judge: tx.format.runKindLabelJudge,
 };
 
 export function fmtDay(iso: string | null | undefined): string {
   if (!iso) return "-";
   const d = new Date(iso);
-  return ko.format.fmtDay(d.getMonth() + 1, d.getDate());
+  return tx.format.fmtDay(d.getMonth() + 1, d.getDate());
 }

@@ -6,7 +6,7 @@ import { useGraphStore } from "@/store/graphStore";
 import { searchStations, STATION_GROUPS } from "@/lib/addStation";
 import { PALETTE, type PaletteEntry } from "@/lib/catalog";
 import { useRunStore } from "@/store/runStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Entry -> engine runner name (only these have a health state). */
 const RUNNER_OF: Record<string, string> = { claude: "claude_code", ollama: "ollama", mock: "mock", gpt: "api", gemini: "api" };
@@ -22,7 +22,7 @@ function RunnerState({ entryId }: { entryId: string }) {
   const on = Boolean(status?.available) && keyOk;
   return (
     <span className="text-xs text-dim" data-testid={`runner-dot-${entryId}`} data-available={on} title={status?.message || status?.version || undefined}>
-      {!asked ? ko.addStationMenu.runnerState : on ? "" : keyOk ? ko.addStationMenu.runnerState2 : ""}
+      {!asked ? tx.addStationMenu.runnerState : on ? "" : keyOk ? tx.addStationMenu.runnerState2 : ""}
     </span>
   );
 }
@@ -33,8 +33,8 @@ function useDisabledReason(entry: PaletteEntry): string | undefined {
   const asked = useRunStore((s) => s.runners !== null);
   if (entry.disabledReason) return entry.disabledReason;
   if (!entry.provider) return undefined;
-  if (!asked) return ko.addStationMenu.useDisabledReason;
-  return status?.providers?.[entry.provider] ? undefined : ko.addStationMenu.useDisabledReason2;
+  if (!asked) return tx.addStationMenu.useDisabledReason;
+  return status?.providers?.[entry.provider] ? undefined : tx.addStationMenu.useDisabledReason2;
 }
 
 function Item({ entry, onPick }: { entry: PaletteEntry; onPick: (entry: PaletteEntry) => void }) {
@@ -61,14 +61,14 @@ export function AddStationMenu({ left, top, onPick, onClose }: { left: number; t
   const usable = (p: PaletteEntry) => !p.disabledReason && (!p.provider || api?.providers?.[p.provider] === true);
   return (
     <>
-      <button type="button" aria-label={ko.addStationMenu.addStationMenuAriaLabel} tabIndex={-1} className="absolute inset-0 z-10 cursor-default" onClick={onClose} />
-      <div role="dialog" aria-label={ko.addStationMenu.addStationMenuAriaLabel2} data-testid="add-menu" className="absolute z-20 flex flex-col rounded-panel border border-line bg-surface p-2 shadow-lg"
+      <button type="button" aria-label={tx.addStationMenu.addStationMenuAriaLabel} tabIndex={-1} className="absolute inset-0 z-10 cursor-default" onClick={onClose} />
+      <div role="dialog" aria-label={tx.addStationMenu.addStationMenuAriaLabel2} data-testid="add-menu" className="absolute z-20 flex flex-col rounded-panel border border-line bg-surface p-2 shadow-lg"
         style={{ left, top, width: ADD_MENU.width, maxHeight: ADD_MENU.height }}
         onKeyDown={(e) => {
           if (e.key === "Escape") onClose();
           e.stopPropagation(); // Delete in the search box must not delete the selected station
         }}>
-        <input autoFocus className="field shrink-0" placeholder={ko.addStationMenu.addStationMenuPlaceholder} aria-label={ko.addStationMenu.addStationMenuPlaceholder} data-testid="add-search" value={query}
+        <input autoFocus className="field shrink-0" placeholder={tx.addStationMenu.addStationMenuPlaceholder} aria-label={tx.addStationMenu.addStationMenuPlaceholder} data-testid="add-search" value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             const first = found.find(usable);
@@ -94,7 +94,7 @@ export function AddStationMenu({ left, top, onPick, onClose }: { left: number; t
               </section>
             );
           })}
-          {!found.length && <p className="p-2 text-sm text-dim">{ko.addStationMenu.addStationMenu}</p>}
+          {!found.length && <p className="p-2 text-sm text-dim">{tx.addStationMenu.addStationMenu}</p>}
         </div>
       </div>
     </>

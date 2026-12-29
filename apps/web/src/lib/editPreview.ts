@@ -3,7 +3,7 @@
 
 import { NODE_HEIGHT, NODE_WIDTH } from "./catalog";
 import { apiToFlow, type AgentEdge, type AgentNode, type EditPreview } from "./convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export function previewElements(
   nodes: AgentNode[],
@@ -36,12 +36,12 @@ export function previewElements(
 
 export function diffSummary(diff: EditPreview["diff"]): string {
   const parts: [string, number][] = [
-    [ko.editPreview.diffSummary, diff?.added_nodes?.length ?? 0],
-    [ko.editPreview.diffSummary2, diff?.removed_nodes?.length ?? 0],
-    [ko.editPreview.diffSummary3, diff?.updated_nodes?.length ?? 0],
-    [ko.editPreview.diffSummary4, diff?.added_edges?.length ?? 0],
-    [ko.editPreview.diffSummary5, diff?.removed_edges?.length ?? 0],
+    [tx.editPreview.diffSummary, diff?.added_nodes?.length ?? 0],
+    [tx.editPreview.diffSummary2, diff?.removed_nodes?.length ?? 0],
+    [tx.editPreview.diffSummary3, diff?.updated_nodes?.length ?? 0],
+    [tx.editPreview.diffSummary4, diff?.added_edges?.length ?? 0],
+    [tx.editPreview.diffSummary5, diff?.removed_edges?.length ?? 0],
   ];
   const shown = parts.filter(([, n]) => n > 0).map(([t, n]) => `${t} ${n}`);
-  return shown.length ? shown.join(", ") : ko.editPreview.diffSummary6;
+  return shown.length ? shown.join(", ") : tx.editPreview.diffSummary6;
 }

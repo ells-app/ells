@@ -1,7 +1,7 @@
 ﻿/** The one line a finished eval, promote or train node shows on its card. */
 import type { NodeRunOut } from "./convert";
 import { evalView, lossPoints, pct, promoteView, sciRows } from "./stage";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Mean loss over the first and over the last tenth of the logged steps: single steps jump too much to compare. */
 export function lossEnds(losses: number[]): [number, number] | null {
@@ -14,17 +14,17 @@ export function lossEnds(losses: number[]): [number, number] | null {
 export function outputLine(kind: string, output: unknown): string | null {
   if (kind === "promote") {
     const v = promoteView(output);
-    return v ? (v.promote ? ko.resultLine.outputLine : ko.resultLine.outputLine2) : null;
+    return v ? (v.promote ? tx.resultLine.outputLine : tx.resultLine.outputLine2) : null;
   }
   if (kind === "train") {
     const ends = lossEnds(lossPoints(output).map((p) => p.loss));
-    return ends ? `loss ${ko.catalog.fromTo(ends[0].toFixed(2), ends[1].toFixed(2))}` : null;
+    return ends ? `loss ${tx.catalog.fromTo(ends[0].toFixed(2), ends[1].toFixed(2))}` : null;
   }
   if (kind === "eval") {
     const f1 = sciRows(output)?.find((r) => r.key === "f1_strict");
-    if (f1 && f1.base !== null && f1.model !== null) return `f1 ${ko.catalog.fromTo(f1.base.toFixed(3), f1.model.toFixed(3))}`;
+    if (f1 && f1.base !== null && f1.model !== null) return `f1 ${tx.catalog.fromTo(f1.base.toFixed(3), f1.model.toFixed(3))}`;
     const v = evalView(output);
-    return v && v.meanBaseline !== null && v.meanModel !== null ? ko.resultLine.outputLine3(pct(v.meanBaseline), pct(v.meanModel)) : null;
+    return v && v.meanBaseline !== null && v.meanModel !== null ? tx.resultLine.outputLine3(pct(v.meanBaseline), pct(v.meanModel)) : null;
   }
   return null;
 }

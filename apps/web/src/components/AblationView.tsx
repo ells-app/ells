@@ -2,7 +2,7 @@
 
 import type { AblationResult, AblationRow, PairedOut } from "@/lib/convert";
 import { ciLabel, chartExtent, costText, rowVerdict, scoreText } from "@/lib/ablation";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 const TONE = { ok: "text-ink", accent: "text-ink", warn: "text-ink", muted: "text-dim", danger: "text-ink" } as const;
 const W = 220;
@@ -14,7 +14,7 @@ function IntervalChart({ s, ext, tone }: { s: PairedOut | null | undefined; ext:
   const x = (v: number) => W / 2 + (v / ext) * (W / 2 - 6);
   const color = tone === "danger" ? "var(--color-ink)" : tone === "ok" ? "var(--color-line-3)" : "var(--color-dim)";
   return (
-    <svg width={W} height={H} role="img" aria-label={ko.ablationView.intervalChartAriaLabel(scoreText(s))}>
+    <svg width={W} height={H} role="img" aria-label={tx.ablationView.intervalChartAriaLabel(scoreText(s))}>
       <line x1={W / 2} y1={2} x2={W / 2} y2={H - 2} stroke="var(--color-line)" strokeWidth={1.5} />
       {s.ci_low != null && s.ci_high != null && (
         <>
@@ -35,7 +35,7 @@ function CostBar({ rel }: { rel: number | null | undefined }) {
   const len = Math.min(1, Math.abs(rel)) * half;
   const left = rel < 0;
   return (
-    <svg width={W} height={H} role="img" aria-label={ko.ablationView.costBarAriaLabel(costText(rel))}>
+    <svg width={W} height={H} role="img" aria-label={tx.ablationView.costBarAriaLabel(costText(rel))}>
       <line x1={W / 2} y1={2} x2={W / 2} y2={H - 2} stroke="var(--color-line)" strokeWidth={1.5} />
       <rect x={left ? W / 2 - len : W / 2} y={7} width={Math.max(len, 1)} height={H - 14} rx={2} fill={left ? "var(--color-line-3)" : "var(--color-line-2)"} opacity={0.8} />
     </svg>
@@ -58,7 +58,7 @@ function Row({ r, ext }: { r: AblationRow; ext: number }) {
       <td className="py-2 pr-3 font-medium">{r.label}<span className="ml-2 text-xs text-dim">{r.node_id}</span></td>
       <td className="py-2 pr-3 text-right tabular-nums" data-testid={`ablation-score-${r.node_id}`}>
         {scoreText(r.confirm)}
-        <div className="text-xs text-dim" title={ko.ablationView.rowTitle}>{ko.ablationView.row(scoreText(r.explore))}</div>
+        <div className="text-xs text-dim" title={tx.ablationView.rowTitle}>{tx.ablationView.row(scoreText(r.explore))}</div>
       </td>
       <td className="py-2 pr-3"><IntervalChart s={r.confirm} ext={ext} tone={v.tone} /></td>
       <td className="py-2 pr-3">
@@ -77,7 +77,7 @@ export function AblationView({ ab, headline }: { ab: AblationResult; headline: s
   return (
     <section className="flex flex-col gap-3" data-testid="ablation-view">
       <p className="text-lg font-semibold" data-testid="headline">{headline}</p>
-      <p className="text-sm text-dim">{ko.ablationView.ablationView}{" "}<b>{ko.ablationView.ablationView2}</b>{ko.ablationView.ablationView3((ab.explore_items ?? []).length, ciLabel(ab.ci_level))}{ab.split ? <>{ko.ablationView.ablationView4}{" "}<b>{ko.ablationView.ablationView5}</b>{ko.ablationView.ablationView6((ab.confirm_items ?? []).length)}</> : ko.ablationView.ablationView7}{ko.ablationView.ablationView8}</p>
+      <p className="text-sm text-dim">{tx.ablationView.ablationView}{" "}<b>{tx.ablationView.ablationView2}</b>{tx.ablationView.ablationView3((ab.explore_items ?? []).length, ciLabel(ab.ci_level))}{ab.split ? <>{tx.ablationView.ablationView4}{" "}<b>{tx.ablationView.ablationView5}</b>{tx.ablationView.ablationView6((ab.confirm_items ?? []).length)}</> : tx.ablationView.ablationView7}{tx.ablationView.ablationView8}</p>
       {(ab.warnings ?? []).map((w) => (
         <p key={w} className="rounded-field border border-line-2 bg-tint-out px-3 py-2 text-sm text-on-tint-out" data-testid="ablation-warning">{w}</p>
       ))}
@@ -85,17 +85,17 @@ export function AblationView({ ab, headline }: { ab: AblationResult; headline: s
         <table className="w-full min-w-[820px] border-collapse text-sm" data-testid="ablation-table">
           <thead>
             <tr className="text-left text-xs text-dim">
-              <th className="py-2 pr-3 font-semibold">{ko.ablationView.ablationView9}</th>
-              <th className="py-2 pr-3 text-right font-semibold">{ko.ablationView.ablationView10(ab.metric_label)}</th>
-              <th className="py-2 pr-3 font-semibold">{ko.ablationView.ablationView11(ciLabel(ab.ci_level))}</th>
-              <th className="py-2 pr-3 font-semibold">{ko.ablationView.ablationView12}</th>
-              <th className="py-2 font-semibold">{ko.ablationView.ablationView13}</th>
+              <th className="py-2 pr-3 font-semibold">{tx.ablationView.ablationView9}</th>
+              <th className="py-2 pr-3 text-right font-semibold">{tx.ablationView.ablationView10(ab.metric_label)}</th>
+              <th className="py-2 pr-3 font-semibold">{tx.ablationView.ablationView11(ciLabel(ab.ci_level))}</th>
+              <th className="py-2 pr-3 font-semibold">{tx.ablationView.ablationView12}</th>
+              <th className="py-2 font-semibold">{tx.ablationView.ablationView13}</th>
             </tr>
           </thead>
           <tbody>{rows.map((r) => <Row key={r.node_id} r={r} ext={ext} />)}</tbody>
         </table>
       </div>
-      {ran.length === 0 && <p className="text-sm text-dim">{ko.ablationView.ablationView14}</p>}
+      {ran.length === 0 && <p className="text-sm text-dim">{tx.ablationView.ablationView14}</p>}
     </section>
   );
 }

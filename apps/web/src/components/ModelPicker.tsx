@@ -6,7 +6,7 @@ import { COMPANIES, companyReady, usable, type Company } from "@/lib/ai";
 import { useRunStore } from "@/store/runStore";
 import type { OllamaModels } from "@/lib/convert";
 import { chosenModel, GROUPS, MANUAL, modelChoices, type Group } from "@/lib/stationCards";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** Model names under what they are for; the chosen one reads in one line. */
 export function ModelPicker({ runner, model, ollama, testId, manual, onChange }: {
@@ -23,7 +23,7 @@ export function ModelPicker({ runner, model, ollama, testId, manual, onChange }:
   const installed = ollama?.available ? (ollama.models ?? []) : null;
   const choices = modelChoices(installed ?? []).filter((c) => manual || c.value !== MANUAL);
   // The local group says why it is empty.
-  const missing = !ollama ? null : !ollama.available ? ko.modelPicker.modelPicker : installed?.length ? null : ko.modelPicker.modelPicker2;
+  const missing = !ollama ? null : !ollama.available ? tx.modelPicker.modelPicker : installed?.length ? null : tx.modelPicker.modelPicker2;
   const groups = (Object.keys(GROUPS) as Group[]).filter((g) => choices.some((c) => c.group === g) || (g === "local" && missing));
   return (
     <div onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
@@ -39,7 +39,7 @@ export function ModelPicker({ runner, model, ollama, testId, manual, onChange }:
               {GROUPS[g] && (
                 <li role="presentation" className="flex items-baseline justify-between gap-2 px-2.5 pb-0.5 pt-1.5 text-xs text-dim" data-testid={`${testId}-group-${g}`} data-off={offCompany(g) || undefined}>
                   <span>{GROUPS[g]}</span>
-                  {offCompany(g) && <Link href={`/connections?open=${g}`} target="_blank" className="font-bold text-ink underline">{ko.connections.connect}</Link>}
+                  {offCompany(g) && <Link href={`/connections?open=${g}`} target="_blank" className="font-bold text-ink underline">{tx.connections.connect}</Link>}
                 </li>
               )}
               {g === "local" && missing && <li role="presentation" className="px-2.5 py-1 text-[13px]" data-testid={`${testId}-no-student`}>{missing}</li>}

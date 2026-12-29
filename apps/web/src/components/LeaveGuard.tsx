@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useGraphStore } from "@/store/graphStore";
 import { askLeave, hasUnsaved, useLeaveStore } from "@/store/leaveStore";
 import { Modal } from "./Modal";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** While the editor is up: every link out of it, the back button and closing the tab ask before unsaved changes are lost. */
 export function LeaveGuard() {
@@ -61,10 +61,10 @@ export function LeaveGuard() {
 
   if (!open) return null;
   return (
-    <Modal title={ko.leave.title} onClose={cancel} testId="leave-dialog">
-      <button type="button" className="btn-quiet" data-testid="leave-cancel" onClick={cancel}>{ko.leave.cancel}</button>
-      <button type="button" className="btn-secondary" data-testid="leave-discard" onClick={discardAndGo}>{ko.leave.discard}</button>
-      <button type="button" className="btn-primary" data-testid="leave-save" onClick={() => void saveAndGo()}>{ko.leave.save}</button>
+    <Modal title={tx.leave.title} onClose={cancel} testId="leave-dialog">
+      <button type="button" className="btn-quiet" data-testid="leave-cancel" onClick={cancel}>{tx.leave.cancel}</button>
+      <button type="button" className="btn-secondary" data-testid="leave-discard" onClick={discardAndGo}>{tx.leave.discard}</button>
+      <button type="button" className="btn-primary" data-testid="leave-save" onClick={() => void saveAndGo()}>{tx.leave.save}</button>
     </Modal>
   );
 }

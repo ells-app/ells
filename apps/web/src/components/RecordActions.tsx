@@ -5,7 +5,7 @@ import { api, exportUrl } from "@/lib/api";
 import { fmtSize, type Record_ } from "@/lib/records";
 import type { components } from "@/types/api";
 import { Modal } from "./Modal";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type MenuItem = { label: string; testId: string; run: () => void; blocked?: boolean };
 
@@ -14,11 +14,11 @@ export function RecordMenu({ name, items, testId, note }: { name: string; items:
   const [open, setOpen] = useState(false);
   return (
     <div className={`absolute inset-y-0 right-3 flex items-center ${open ? "z-40" : ""}`}>
-      <button type="button" className="btn-quiet min-w-9 text-base leading-none" aria-expanded={open} aria-label={ko.records.menu(name)}
+      <button type="button" className="btn-quiet min-w-9 text-base leading-none" aria-expanded={open} aria-label={tx.records.menu(name)}
         data-testid={testId} onClick={() => setOpen(!open)}>⋯</button>
       {open && (
         <>
-          <button type="button" aria-label={ko.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
+          <button type="button" aria-label={tx.topBar.graphMenuAriaLabel2} className="fixed inset-0 z-10 cursor-default" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-[calc(50%+20px)] z-20 w-48 rounded-card border border-line bg-surface p-1.5" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
             {items.map((item) => (
               <button key={item.testId} type="button" data-testid={item.testId} disabled={item.blocked}
@@ -39,7 +39,7 @@ export function ExportRun({ runId, name, onClose }: { runId: string; name: strin
   const [failed, setFailed] = useState<string | null>(null);
   const [large, setLarge] = useState(false);
   const [share, setShare] = useState(false);
-  const t = ko.records;
+  const t = tx.records;
   useEffect(() => {
     api.exportInfo(runId).then(setInfo, (e: unknown) => setFailed(e instanceof Error ? e.message : String(e)));
   }, [runId]);
@@ -59,7 +59,7 @@ export function ExportRun({ runId, name, onClose }: { runId: string; name: strin
       <p className={`mb-2 w-full text-[13px] ${failed ? "text-alert" : "text-dim"}`} data-testid="export-size">
         {failed ?? (info ? t.exportSize(fmtSize(info.bytes + (large ? info.large_bytes : 0))) : t.exportSizing)}
       </p>
-      <button type="button" className="btn-quiet" onClick={onClose}>{ko.leave.cancel}</button>
+      <button type="button" className="btn-quiet" onClick={onClose}>{tx.leave.cancel}</button>
       <button type="button" className="btn-primary" autoFocus disabled={!info} data-testid="export-confirm"
         onClick={() => { window.location.assign(exportUrl(runId, large, share)); onClose(); }}>{t.exportDo}</button>
     </Modal>
@@ -72,7 +72,7 @@ export function DeleteRecords({ records, promoted, onDelete, onArchive, onClose 
 }) {
   const [files, setFiles] = useState(false);
   const [warning, setWarning] = useState(false);
-  const t = ko.records;
+  const t = tx.records;
   const names = (list: Record_[]) => (
     <ul className="mb-2 max-h-40 w-full overflow-y-auto text-sm font-bold">
       {list.map((r) => <li key={r.key} className="truncate">{r.name}</li>)}
@@ -84,7 +84,7 @@ export function DeleteRecords({ records, promoted, onDelete, onArchive, onClose 
         {names(promoted)}
         <p className="mb-2 w-full text-sm">{t.promotedWarning}</p>
         <button type="button" className="btn-quiet" data-testid="delete-anyway" onClick={() => onDelete(files)}>{t.deleteAnyway}</button>
-        <button type="button" className="btn-quiet" onClick={onClose}>{ko.leave.cancel}</button>
+        <button type="button" className="btn-quiet" onClick={onClose}>{tx.leave.cancel}</button>
         <button type="button" className="btn-primary" autoFocus data-testid="archive-instead" onClick={onArchive}>{t.archiveInstead}</button>
       </Modal>
     );
@@ -97,7 +97,7 @@ export function DeleteRecords({ records, promoted, onDelete, onArchive, onClose 
         <input type="checkbox" checked={files} data-testid="delete-files" onChange={(e) => setFiles(e.target.checked)} />
         {t.deleteFiles}
       </label>
-      <button type="button" className="btn-quiet" autoFocus onClick={onClose}>{ko.leave.cancel}</button>
+      <button type="button" className="btn-quiet" autoFocus onClick={onClose}>{tx.leave.cancel}</button>
       <button type="button" className="btn-primary" data-testid="delete-confirm" onClick={() => (promoted.length ? setWarning(true) : onDelete(files))}>{t.remove}</button>
     </Modal>
   );
@@ -108,7 +108,7 @@ export function SelectionBar({ count, state, empty, archiveLabel, onAll, onArchi
   count: number; state: "none" | "some" | "all"; empty: boolean; archiveLabel: string;
   onAll: () => void; onArchive: () => void; onDelete: () => void; onCancel: () => void;
 }) {
-  const t = ko.records;
+  const t = tx.records;
   return (
     <div className="sticky top-0 z-30 mb-2 flex min-h-12 flex-wrap items-center gap-3 bg-bg" data-testid="selection-bar">
       <span className="text-sm font-bold" data-testid="selected-count">{t.selected(count)}</span>
@@ -119,7 +119,7 @@ export function SelectionBar({ count, state, empty, archiveLabel, onAll, onArchi
       </label>
       <button type="button" className="btn-secondary" disabled={!count} data-testid="selection-archive" onClick={onArchive}>{archiveLabel}</button>
       <button type="button" className="btn-primary" disabled={!count} data-testid="selection-delete" onClick={onDelete}>{t.remove}</button>
-      <button type="button" className="btn-quiet" data-testid="selection-cancel" onClick={onCancel}>{ko.leave.cancel}</button>
+      <button type="button" className="btn-quiet" data-testid="selection-cancel" onClick={onCancel}>{tx.leave.cancel}</button>
     </div>
   );
 }

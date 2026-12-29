@@ -1,4 +1,4 @@
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** What the train / register / eval nodes recorded (the `output_json` of their node run), made ready to show. Pure. */
 
@@ -64,20 +64,20 @@ export const pct = (v: number | null): string => (v === null ? "-" : `${(v * 100
 export const pp = (v: number | null): string => (v === null ? "-" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}p`);
 
 export const VERDICT_TEXT: Record<string, string> = {
-  different: ko.stage.verdictTextDifferent,
-  no_difference: ko.stage.verdictTextNoDifference,
-  equivalent: ko.stage.verdictTextEquivalent,
-  meaningful: ko.stage.verdictTextMeaningful,
-  insufficient: ko.stage.verdictTextInsufficient,
-  no_data: ko.stage.verdictTextNoData,
+  different: tx.stage.verdictTextDifferent,
+  no_difference: tx.stage.verdictTextNoDifference,
+  equivalent: tx.stage.verdictTextEquivalent,
+  meaningful: tx.stage.verdictTextMeaningful,
+  insufficient: tx.stage.verdictTextInsufficient,
+  no_data: tx.stage.verdictTextNoData,
 };
 
 /** The one sentence under the numbers: which way it went, and whether to believe it. */
 export function evalHeadline(v: EvalView): string {
-  if (v.diff === null) return ko.stage.evalHeadline;
-  const word = v.diff > 0 ? ko.stage.evalHeadline2 : v.diff < 0 ? ko.stage.evalHeadline3 : ko.stage.evalHeadline4;
-  const sure = v.verdict === "different" || v.verdict === "meaningful" ? "" : ko.stage.evalHeadline5;
-  return ko.stage.evalHeadline6(v.diff === 0 ? ko.stage.evalHeadline4 : `${pp(Math.abs(v.diff)).replace("+", "")} ${word}`, sure);
+  if (v.diff === null) return tx.stage.evalHeadline;
+  const word = v.diff > 0 ? tx.stage.evalHeadline2 : v.diff < 0 ? tx.stage.evalHeadline3 : tx.stage.evalHeadline4;
+  const sure = v.verdict === "different" || v.verdict === "meaningful" ? "" : tx.stage.evalHeadline5;
+  return tx.stage.evalHeadline6(v.diff === 0 ? tx.stage.evalHeadline4 : `${pp(Math.abs(v.diff)).replace("+", "")} ${word}`, sure);
 }
 
 // ---- scicheck-f1 (Phase 9): the metrics of scicheck-distill, and the promotion rule's decision
@@ -94,12 +94,12 @@ export type SciRow = {
 };
 
 const SCI_METRICS: { key: string; label: string; better: "up" | "down" }[] = [
-  { key: "f1_strict", label: ko.stage.sciMetricsLabel, better: "up" },
-  { key: "precision", label: ko.stage.sciMetricsLabel2, better: "up" },
-  { key: "recall", label: ko.stage.sciMetricsLabel3, better: "up" },
-  { key: "clean_fp_rate", label: ko.stage.sciMetricsLabel4, better: "down" },
-  { key: "f1_lenient", label: ko.stage.sciMetricsLabel5, better: "up" },
-  { key: "json_valid_rate", label: ko.stage.sciMetricsLabel6, better: "up" },
+  { key: "f1_strict", label: tx.stage.sciMetricsLabel, better: "up" },
+  { key: "precision", label: tx.stage.sciMetricsLabel2, better: "up" },
+  { key: "recall", label: tx.stage.sciMetricsLabel3, better: "up" },
+  { key: "clean_fp_rate", label: tx.stage.sciMetricsLabel4, better: "down" },
+  { key: "f1_lenient", label: tx.stage.sciMetricsLabel5, better: "up" },
+  { key: "json_valid_rate", label: tx.stage.sciMetricsLabel6, better: "up" },
 ];
 
 /** The metric table of a scicheck-f1 evaluation (`metrics.baseline` / `metrics.model`), or null for any other result. */

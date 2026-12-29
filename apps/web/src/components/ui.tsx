@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { hasPlaceholder, readable } from "@/lib/placeholders";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const inputCls = "field";
 
@@ -12,7 +12,7 @@ const FOLD_AT = 50;
 export function Help({ about, children }: { about: string; children: ReactNode }) {
   return (
     <details className="mt-1 text-xs leading-relaxed text-dim">
-      <summary className="cursor-pointer select-none hover:text-ink">{ko.ui.help(about)}</summary>
+      <summary className="cursor-pointer select-none hover:text-ink">{tx.ui.help(about)}</summary>
       <div className="mt-1">{children}</div>
     </details>
   );
@@ -58,7 +58,7 @@ export function AutoInput(props: Parameters<typeof TextInput>[0]) {
     return <span className="block" onBlur={() => setEditing(false)}><TextInput {...props} /></span>;
   }
   return (
-    <button type="button" className={`${inputCls} text-left`} title={ko.ui.autoInputTitle(props.value)} data-testid={props.testId} onClick={() => setEditing(true)}>
+    <button type="button" className={`${inputCls} text-left`} title={tx.ui.autoInputTitle(props.value)} data-testid={props.testId} onClick={() => setEditing(true)}>
       {readable(props.value)}
     </button>
   );

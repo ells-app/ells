@@ -1,12 +1,12 @@
 /** The searchable "add a station" list and where a new station lands. */
 import { CARD_STEP, clearSpot } from "./cardPlaces";
 import { PALETTE, type PaletteEntry } from "./catalog";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const STATION_GROUPS = [
-  ["session", ko.addStation.stationGroups, ""],
-  ["control", ko.addStation.stationGroups2, ""],
-  ["stage", ko.team.learningGroup, ko.addStation.stationGroups4],
+  ["session", tx.addStation.stationGroups, ""],
+  ["control", tx.addStation.stationGroups2, ""],
+  ["stage", tx.team.learningGroup, tx.addStation.stationGroups4],
 ] as const;
 
 /** Entries whose name or group contains every word typed. */

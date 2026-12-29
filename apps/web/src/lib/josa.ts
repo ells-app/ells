@@ -1,4 +1,6 @@
 /** Korean particles after a name, chosen by how the name ends when read aloud. */
+import { lang } from "./lang";
+
 export type Pair = "이/가" | "은/는" | "을/를" | "와/과" | "로/으로";
 
 /** How the last sound ends: open, ㄹ, or another consonant. */
@@ -26,6 +28,7 @@ function ending(word: string): End {
 }
 
 export function particle(word: string, pair: Pair): string {
+  if (lang === "en") return ""; // English sentences take no particle
   const end = ending(word);
   const [a, b] = pair.split("/");
   if (pair === "로/으로") return end === "closed" ? b : a;

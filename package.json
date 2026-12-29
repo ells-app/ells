@@ -1,8 +1,8 @@
 {
   "name": "ells",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Local-first canvas for building and measuring AI research loops",
+  "description": "Put a team of AIs to work, on your own PC",
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "concurrently -n engine,web -c blue,green --kill-others-on-fail \"npm:dev:engine\" \"npm:dev:web\"",

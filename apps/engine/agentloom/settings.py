@@ -23,6 +23,7 @@ class Settings(BaseModel):
     default_models: dict[str, str] = Field(default_factory=lambda: dict(DEFAULT_MODELS))  # runner -> model of a new node
     tutorial_seen: bool = False  # the first-run tutorial was finished or skipped (Phase 12)
     theme: Literal["system", "light", "dark"] = "system"  # colour set of the web screen (Phase 18)
+    language: Literal["auto", "ko", "en"] = "auto"  # screen and prompt language; "auto" follows Windows (Phase 27)
 
     backup_keep: int = Field(default=10, ge=1, le=200)  # copies of the database kept in data/backups (Phase 21)
 

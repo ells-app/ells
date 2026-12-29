@@ -2,7 +2,7 @@
 
 import type { AblationRow, PairedOut } from "./convert";
 import { fmtSigned } from "./experiment";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** "95%", "97.5%": the level of an interval that was corrected for several comparisons. */
 export function ciLabel(level: number): string {
@@ -19,15 +19,15 @@ export type RowVerdict = { label: string; tone: "ok" | "accent" | "warn" | "mute
 
 /** What to say about one node, from the numbers on the confirmation items. */
 export function rowVerdict(r: AblationRow): RowVerdict {
-  if (r.skipped) return { label: ko.ablation.rowVerdictLabel, tone: "muted" };
-  if (r.candidate) return { label: ko.ablation.rowVerdictLabel2, tone: "ok" };
+  if (r.skipped) return { label: tx.ablation.rowVerdictLabel, tone: "muted" };
+  if (r.candidate) return { label: tx.ablation.rowVerdictLabel2, tone: "ok" };
   const s = r.confirm;
-  if (!s || s.mean_diff == null) return { label: ko.ablation.rowVerdictLabel3, tone: "muted" };
-  if (s.verdict === "insufficient") return { label: ko.ablation.rowVerdictLabel4, tone: "warn" };
+  if (!s || s.mean_diff == null) return { label: tx.ablation.rowVerdictLabel3, tone: "muted" };
+  if (s.verdict === "insufficient") return { label: tx.ablation.rowVerdictLabel4, tone: "warn" };
   if (s.verdict === "different" || s.verdict === "meaningful") {
-    return s.mean_diff < 0 ? { label: ko.ablation.rowVerdictLabel5, tone: "danger" } : { label: ko.ablation.rowVerdictLabel6, tone: "accent" };
+    return s.mean_diff < 0 ? { label: tx.ablation.rowVerdictLabel5, tone: "danger" } : { label: tx.ablation.rowVerdictLabel6, tone: "accent" };
   }
-  return { label: ko.ablation.rowVerdictLabel7, tone: "muted" };
+  return { label: tx.ablation.rowVerdictLabel7, tone: "muted" };
 }
 
 /** Half-width of the chart: every row shares it, so bars can be compared. Symmetric around 0 (= "no change"). */
@@ -49,18 +49,18 @@ export function scoreText(s: PairedOut | null | undefined, digits = 1): string {
 
 /** "polish" arm key of an experiment unit -> what to call it in the run list. */
 export function armLabel(arm: string): string {
-  if (arm === "a") return ko.ablation.armLabel;
+  if (arm === "a") return tx.ablation.armLabel;
   if (arm === "b") return "B";
-  if (arm === "base") return ko.ablation.armLabel2;
-  if (arm === "final") return ko.ablation.armLabel3;
-  if (arm.startsWith("t:")) return ko.ablation.armLabel4(arm.split(":")[1]);
+  if (arm === "base") return tx.ablation.armLabel2;
+  if (arm === "final") return tx.ablation.armLabel3;
+  if (arm.startsWith("t:")) return tx.ablation.armLabel4(arm.split(":")[1]);
   return arm.startsWith("x:") ? `−${arm.slice(2)}` : arm;
 }
 /** The one word for a whole ablation, in the words of the A/B screen. */
 export function ablationWord(rows: AblationRow[]): string {
   const judged = rows.filter((r) => !r.skipped && r.confirm && r.confirm.mean_diff != null && r.confirm.verdict !== "insufficient");
-  if (!judged.length) return ko.ablation.ablationWord;
-  if (judged.some((r) => r.confirm!.sample_level === "too_small")) return ko.ablation.ablationWord2;
-  if (judged.some((r) => r.confirm!.verdict === "different" || r.confirm!.verdict === "meaningful")) return ko.ablation.ablationWord3;
-  return judged.every((r) => r.confirm!.verdict === "equivalent") ? ko.ablation.ablationWord4 : ko.ablation.ablationWord;
+  if (!judged.length) return tx.ablation.ablationWord;
+  if (judged.some((r) => r.confirm!.sample_level === "too_small")) return tx.ablation.ablationWord2;
+  if (judged.some((r) => r.confirm!.verdict === "different" || r.confirm!.verdict === "meaningful")) return tx.ablation.ablationWord3;
+  return judged.every((r) => r.confirm!.verdict === "equivalent") ? tx.ablation.ablationWord4 : tx.ablation.ablationWord;
 }

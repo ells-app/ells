@@ -91,7 +91,7 @@ const settings: Settings = {
   vram_total_mb: 16384, vram_budget_ratio: 0.9, max_concurrent: 2, quota_retry_minutes: 15,
   default_models: { claude_code: "sonnet", ollama: "", mock: "" },
   tutorial_seen: true, backup_keep: 10,
-      theme: "system" as const, helper_ai: "" as const,
+      theme: "system" as const, helper_ai: "" as const, language: "auto" as const,
 };
 
 describe("settings form", () => {

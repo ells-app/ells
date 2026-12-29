@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Folders, InputConfig } from "@/lib/convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export function inputOf(config: Record<string, unknown>): InputConfig {
   return {
@@ -30,7 +30,7 @@ function FolderBrowser({ start, onPick }: { start: string; onPick: (path: string
   if (!at) {
     return (
       <>
-        <button type="button" className="btn-secondary mt-2" data-testid="folder-browse" onClick={() => void go(start)}>{ko.team.folderBrowse}</button>
+        <button type="button" className="btn-secondary mt-2" data-testid="folder-browse" onClick={() => void go(start)}>{tx.team.folderBrowse}</button>
         {error && <p role="alert" className="mt-1 text-sm text-alert">{error}</p>}
       </>
     );
@@ -40,12 +40,12 @@ function FolderBrowser({ start, onPick }: { start: string; onPick: (path: string
     <div className="mt-2 rounded-field border border-line p-2 text-sm">
       <p className="mb-1 break-all text-xs text-dim">{at.path}</p>
       <ul className="max-h-48 overflow-y-auto">
-        {at.parent !== null && <li><button type="button" className="w-full px-2 py-1 text-left hover:bg-bg" onClick={() => void go(at.parent ?? "")}>{ko.team.folderUp}</button></li>}
+        {at.parent !== null && <li><button type="button" className="w-full px-2 py-1 text-left hover:bg-bg" onClick={() => void go(at.parent ?? "")}>{tx.team.folderUp}</button></li>}
         {at.folders.map((name) => (
           <li key={name}><button type="button" className="w-full px-2 py-1 text-left hover:bg-bg" onClick={() => void go(join(name))}>{name}</button></li>
         ))}
       </ul>
-      <button type="button" className="btn-secondary mt-2" disabled={!at.path} onClick={() => { onPick(at.path); setAt(null); }}>{ko.team.folderPick}</button>
+      <button type="button" className="btn-secondary mt-2" disabled={!at.path} onClick={() => { onPick(at.path); setAt(null); }}>{tx.team.folderPick}</button>
     </div>
   );
 }
@@ -78,19 +78,19 @@ export function InputFields({ value, onChange }: { value: InputConfig; onChange:
 
   return (
     <div data-testid="input-fields">
-      <div className="mb-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={ko.team.kind}>
+      <div className="mb-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={tx.team.kind}>
         {(["file", "text", "folder", "list"] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={value.kind === k} data-testid={`input-kind-${k}`}
             className={`rounded-field border px-2.5 py-1 text-[13px] ${value.kind === k ? "border-ink font-bold text-ink" : "border-line text-dim hover:text-ink"}`}
             onClick={() => onChange({ kind: k })}>
-            {ko.team.kinds[k]}
+            {tx.team.kinds[k]}
           </button>
         ))}
       </div>
       {value.kind === "file" && (
         <>
           <button type="button" className="btn-secondary" disabled={busy} data-testid="choose-files" onClick={() => picker.current?.click()}>
-            {busy ? ko.team.uploading : ko.team.choose}
+            {busy ? tx.team.uploading : tx.team.choose}
           </button>
           <input ref={picker} type="file" multiple hidden accept={ACCEPT} data-testid="file-input"
             onChange={(e) => {
@@ -98,12 +98,12 @@ export function InputFields({ value, onChange }: { value: InputConfig; onChange:
               e.target.value = "";
               if (picked.length) void add(picked);
             }} />
-          <p className="mt-1 text-xs leading-relaxed text-dim">{ko.team.fileHint}</p>
+          <p className="mt-1 text-xs leading-relaxed text-dim">{tx.team.fileHint}</p>
           <ul className="mt-2 flex flex-col gap-1">
             {files.map((path) => (
               <li key={path} className="flex items-center gap-2 rounded-field bg-bg px-2.5 py-1.5 text-sm">
                 <span className="min-w-0 flex-1 truncate" title={path}>{fileName(path)}</span>
-                <button type="button" className="text-dim hover:text-ink" aria-label={ko.team.remove(fileName(path))} onClick={() => onChange({ files: files.filter((p) => p !== path) })}>×</button>
+                <button type="button" className="text-dim hover:text-ink" aria-label={tx.team.remove(fileName(path))} onClick={() => onChange({ files: files.filter((p) => p !== path) })}>×</button>
               </li>
             ))}
           </ul>
@@ -111,7 +111,7 @@ export function InputFields({ value, onChange }: { value: InputConfig; onChange:
       )}
       {(value.kind === "text" || value.kind === "list") && (
         <label className="block">
-          <span className="mb-1 block text-xs text-dim">{value.kind === "text" ? ko.team.textLabel : ko.team.listLabel}</span>
+          <span className="mb-1 block text-xs text-dim">{value.kind === "text" ? tx.team.textLabel : tx.team.listLabel}</span>
           <textarea rows={6} className="field" data-testid="input-text" value={value.text ?? ""} onChange={(e) => onChange({ text: e.target.value })} />
         </label>
       )}
@@ -119,10 +119,10 @@ export function InputFields({ value, onChange }: { value: InputConfig; onChange:
         <div className="mt-1 flex flex-wrap items-center gap-3 text-[13px]">
           <label className="flex items-center gap-1.5">
             <input type="checkbox" checked={value.csv === true} data-testid="input-csv" onChange={(e) => onChange({ csv: e.target.checked })} />
-            {ko.team.csvLabel}
+            {tx.team.csvLabel}
           </label>
           <label className="cursor-pointer underline">
-            {ko.team.csvFile}
+            {tx.team.csvFile}
             <input type="file" accept=".csv,text/csv" hidden onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -134,10 +134,10 @@ export function InputFields({ value, onChange }: { value: InputConfig; onChange:
       {value.kind === "folder" && (
         <>
           <label className="block">
-            <span className="mb-1 block text-xs text-dim">{ko.team.folderLabel}</span>
+            <span className="mb-1 block text-xs text-dim">{tx.team.folderLabel}</span>
             <input className="field" data-testid="input-folder" value={value.folder} onChange={(e) => onChange({ folder: e.target.value })} />
           </label>
-          <p className="mt-1 text-xs text-dim">{ko.team.folderHint}</p>
+          <p className="mt-1 text-xs text-dim">{tx.team.folderHint}</p>
           <FolderBrowser start={value.folder} onPick={(folder) => onChange({ folder })} />
         </>
       )}

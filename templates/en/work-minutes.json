@@ -1,0 +1,61 @@
+{
+  "name": "Meeting notes team",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "input",
+      "label": "Put in notes",
+      "config": {
+        "kind": "text"
+      },
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "minutes",
+      "type": "session",
+      "label": "Pull out decisions and tasks",
+      "config": {
+        "runner": "claude_code",
+        "model": "sonnet",
+        "role": "Read the meeting notes and set them out under the headings 'Decisions', 'To do' and 'Owner and due date'. If the notes give no owner or date, write 'not decided' and do not make one up."
+      },
+      "position": {
+        "x": 240,
+        "y": 0
+      }
+    },
+    {
+      "id": "output",
+      "type": "output",
+      "label": "Output",
+      "config": {
+        "title": "Meeting minutes"
+      },
+      "position": {
+        "x": 480,
+        "y": 0
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_input_minutes",
+      "source": "input",
+      "target": "minutes",
+      "type": "handoff",
+      "config": {
+        "as": "notes"
+      }
+    },
+    {
+      "id": "e_minutes_output",
+      "source": "minutes",
+      "target": "output",
+      "type": "handoff",
+      "config": {}
+    }
+  ]
+}

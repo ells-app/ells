@@ -8,7 +8,7 @@ import { foldRecorded } from "@/lib/preview";
 import { previewParts, type PreviewValue } from "@/lib/stationCards";
 import { useGraphStore } from "@/store/graphStore";
 import { useRunStore } from "@/store/runStore";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 type First = { text: string; label: string } | { error: string } | null;
 
@@ -54,19 +54,19 @@ export function PromptPreview({ node, inputs }: { node: AgentNode; inputs: { nam
   const sent = folded === null ? null : inputs.reduce((t, i) => t.split(`## ${i.name}\n`).join(`## ${i.label}\n`), folded);
   const whole = template.trim() ? template : inputs.map((i) => `## ${i.label}\n{{inputs.${i.name}}}`).join("\n\n");
   const from = sent !== null
-    ? ko.promptPreview.promptPreview
+    ? tx.promptPreview.promptPreview
     : first && "text" in first
-      ? ko.promptPreview.promptPreview2(first.label)
+      ? tx.promptPreview.promptPreview2(first.label)
       : first && "error" in first
-        ? ko.promptPreview.promptPreview3(first.error)
-        : ko.promptPreview.promptPreview4;
+        ? tx.promptPreview.promptPreview3(first.error)
+        : tx.promptPreview.promptPreview4;
 
   return (
     <section className="min-w-0 rounded-[12px] bg-bg px-4 py-3.5" data-testid="prompt-preview">
-      <h3 className="text-[13px] font-bold">{ko.promptPreview.promptPreview5}</h3>
+      <h3 className="text-[13px] font-bold">{tx.promptPreview.promptPreview5}</h3>
       <p className="mt-1 text-[12.5px] text-dim">{from}</p>
       <div className="mt-2.5 max-h-80 overflow-auto whitespace-pre-wrap break-words text-[12.5px] leading-relaxed" data-testid="prompt-preview-text">
-        {role ? <Text template={role} values={values} aliases={aliases} /> : <span className="text-dim">{ko.promptPreview.promptPreview6}</span>}
+        {role ? <Text template={role} values={values} aliases={aliases} /> : <span className="text-dim">{tx.promptPreview.promptPreview6}</span>}
         {(inputs.length > 0 || template.trim()) && (
           <div className="mt-3 border-t border-line pt-3" data-testid="prompt-preview-sent">
             {sent ?? <Text template={whole} values={values} aliases={aliases} />}

@@ -1,32 +1,32 @@
 /** Display rules for experiment results: one place for the verdict words, the number formats and the chart scale. */
 
 import type { ExperimentSummary, MetricResult } from "./convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const VERDICT_LABEL: Record<string, string> = {
-  no_data: ko.experiment.verdictLabelNoData,
-  insufficient: ko.experiment.verdictLabelInsufficient,
-  different: ko.experiment.verdictLabelDifferent,
-  no_difference: ko.experiment.verdictLabelNoDifference,
-  equivalent: ko.experiment.verdictLabelEquivalent,
-  meaningful: ko.experiment.verdictLabelMeaningful,
+  no_data: tx.experiment.verdictLabelNoData,
+  insufficient: tx.experiment.verdictLabelInsufficient,
+  different: tx.experiment.verdictLabelDifferent,
+  no_difference: tx.experiment.verdictLabelNoDifference,
+  equivalent: tx.experiment.verdictLabelEquivalent,
+  meaningful: tx.experiment.verdictLabelMeaningful,
 };
 
 export const SAMPLE_LABEL: Record<string, string> = {
-  too_small: ko.experiment.sampleLabelTooSmall,
-  weak: ko.experiment.sampleLabelWeak,
-  fair: ko.experiment.sampleLabelFair,
-  good: ko.experiment.sampleLabelGood,
+  too_small: tx.experiment.sampleLabelTooSmall,
+  weak: tx.experiment.sampleLabelWeak,
+  fair: tx.experiment.sampleLabelFair,
+  good: tx.experiment.sampleLabelGood,
 };
 
 export const EXPERIMENT_STATUS_LABEL: Record<string, string> = {
-  queued: ko.experiment.experimentStatusLabelQueued,
-  running: ko.experiment.experimentStatusLabelRunning,
-  completed: ko.experiment.experimentStatusLabelCompleted,
-  failed: ko.experiment.experimentStatusLabelFailed,
-  cancelled: ko.experiment.experimentStatusLabelCancelled,
-  paused_budget: ko.experiment.experimentStatusLabelPausedBudget,
-  interrupted: ko.experiment.experimentStatusLabelInterrupted,
+  queued: tx.experiment.experimentStatusLabelQueued,
+  running: tx.experiment.experimentStatusLabelRunning,
+  completed: tx.experiment.experimentStatusLabelCompleted,
+  failed: tx.experiment.experimentStatusLabelFailed,
+  cancelled: tx.experiment.experimentStatusLabelCancelled,
+  paused_budget: tx.experiment.experimentStatusLabelPausedBudget,
+  interrupted: tx.experiment.experimentStatusLabelInterrupted,
 };
 
 export const EXPERIMENT_STATUS_TONE: Record<string, string> = {
@@ -61,7 +61,7 @@ export function digitsOf(key: string): number {
 export function fmtMetricValue(m: MetricResult, v: number | null | undefined): string {
   if (v == null) return "-";
   if (m.key === "pass_rate") return `${(v * 100).toFixed(0)}%`;
-  if (m.key === "tokens") return Math.round(v).toLocaleString("ko-KR");
+  if (m.key === "tokens") return Math.round(v).toLocaleString(tx.locale);
   if (m.key === "cost") return `$${v.toFixed(3)}`;
   return `${v.toFixed(digitsOf(m.key))}${m.unit && m.key !== "cost" ? m.unit : ""}`;
 }
@@ -90,16 +90,16 @@ export function chartExtent(m: MetricResult, noise: number | null): number {
 
 export function experimentTitle(e: Pick<ExperimentSummary, "kind" | "name" | "a_name" | "b_name">): string {
   // "live" only says that real models ran: it is left off the screen (the stored name is unchanged).
-  const name = e.name.trim().replace(/\s*\(live\)$/, "").replace(/,\s*live\)$/, ")").replace(/ live$/, ko.experiment.experimentTitle);
+  const name = e.name.trim().replace(/\s*\(live\)$/, "").replace(/,\s*live\)$/, ")").replace(/ live$/, tx.experiment.experimentTitle);
   if (name) return name;
-  if (e.kind === "tune") return ko.experiment.experimentTitle2(e.a_name);
-  if (e.kind === "ablation") return ko.experiment.experimentTitle3(e.a_name);
-  return e.kind === "aa" ? `A/A: ${e.a_name}` : ko.catalog.compare(e.a_name, e.b_name);
+  if (e.kind === "tune") return tx.experiment.experimentTitle2(e.a_name);
+  if (e.kind === "ablation") return tx.experiment.experimentTitle3(e.a_name);
+  return e.kind === "aa" ? `A/A: ${e.a_name}` : tx.catalog.compare(e.a_name, e.b_name);
 }
 
 /** The word in a result row. Below the sample floor the engine itself says to read only the direction, so the row does too. */
 export function rowVerdict(stats: { verdict: string; sample_level: string }): { text: string; directionOnly: boolean } {
   const judged = stats.verdict !== "no_data" && stats.verdict !== "insufficient";
-  if (judged && stats.sample_level === "too_small") return { text: ko.experiment.rowVerdictText, directionOnly: true };
+  if (judged && stats.sample_level === "too_small") return { text: tx.experiment.rowVerdictText, directionOnly: true };
   return { text: VERDICT_LABEL[stats.verdict] ?? stats.verdict, directionOnly: false };
 }

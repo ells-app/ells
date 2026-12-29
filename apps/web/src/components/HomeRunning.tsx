@@ -12,7 +12,7 @@ import { groupColors, NO_GROUP_COLOR } from "@/lib/map";
 import { applyRunEvent, viewFromDetail, type RunEvent, type RunView } from "@/lib/runEvents";
 import { lineOrder } from "@/lib/strip";
 import { LineStrip } from "./LineStrip";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 import { runHref } from "@/lib/routes";
 
 type Flow = ReturnType<typeof apiToFlow>;
@@ -69,8 +69,8 @@ export function HomeRunning({ run, others, templates, now, onChange }: {
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-lg font-black">{runTitle(run)}</h2>
         <span className="text-[13.5px] text-dim">{runMeta(run, now)}</span>
-        {others > 0 && <Link href="/runs" className="text-[13.5px] text-dim underline">{ko.home.more(others)}</Link>}
-        <Link href={runHref(run.id)} className="btn-secondary ml-auto" data-testid="home-open-run">{ko.home.open}</Link>
+        {others > 0 && <Link href="/runs" className="text-[13.5px] text-dim underline">{tx.home.more(others)}</Link>}
+        <Link href={runHref(run.id)} className="btn-secondary ml-auto" data-testid="home-open-run">{tx.home.open}</Link>
       </div>
       <div className="mt-4 overflow-x-auto">
         <div style={{ minWidth: stops.length * 52 }}>

@@ -1,6 +1,6 @@
 /** Which company's models can be used on this PC, and what an example graph runs on when Claude is not one of them. */
 import type { GraphBody, Helper, RunnerStatus } from "./convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export const COMPANIES = ["claude", "openai", "gemini"] as const;
 export type Company = (typeof COMPANIES)[number];
@@ -25,14 +25,14 @@ export const companyReady = (runners: RunnerStatus[], company: Company): boolean
 /** The connected way that is named first: in the header and on the home screen. */
 export function connectedAi(runners: RunnerStatus[]): string | null {
   const cli = COMPANIES.map((c) => WAYS[c].cli).find((name) => usable(runners, name, ""));
-  if (cli) return ko.ai.runnerNames[cli];
-  return COMPANIES.some((c) => usable(runners, "api", `${WAYS[c].provider}/`)) ? ko.ai.runnerNames.api : null;
+  if (cli) return tx.ai.runnerNames[cli];
+  return COMPANIES.some((c) => usable(runners, "api", `${WAYS[c].provider}/`)) ? tx.ai.runnerNames.api : null;
 }
 
 export const helperName = (helper: Pick<Helper, "runner" | "provider">): string =>
   helper.runner === "api" && helper.provider
-    ? ko.ai.apiOf(ko.connections.providers[helper.provider as keyof typeof ko.connections.providers])
-    : (ko.ai.runnerNames[helper.runner as keyof typeof ko.ai.runnerNames] ?? "");
+    ? tx.ai.apiOf(tx.connections.providers[helper.provider as keyof typeof tx.connections.providers])
+    : (tx.ai.runnerNames[helper.runner as keyof typeof tx.ai.runnerNames] ?? "");
 
 /** What can stand in for a Claude Code station, best first: Claude by key, then GPT, then Gemini. */
 const STAND_INS: [Company, string, string][] = [
@@ -44,7 +44,7 @@ const STAND_INS: [Company, string, string][] = [
 ];
 
 /** "티처 Claude" (or "Opus 검토") names the company that no longer runs the station. */
-const rename = (text: string, to: Company) => (to === "claude" ? text : text.replace(/Claude(?: (?:Sonnet|Opus|Haiku))?|Sonnet|Opus|Haiku/g, ko.ai.companies[to]));
+const rename = (text: string, to: Company) => (to === "claude" ? text : text.replace(/Claude(?: (?:Sonnet|Opus|Haiku))?|Sonnet|Opus|Haiku/g, tx.ai.companies[to]));
 
 /**
  * An example (or a draft) written for Claude, opened on a PC without Claude Code: its Claude stations run on what is

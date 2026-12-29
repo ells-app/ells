@@ -1,44 +1,44 @@
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** What the screen calls the names the engine works with. Display only: stored graphs and records keep the originals. */
 
 const METRICS: [RegExp, string][] = [
   [/(delta\.)?f1_strict/g, "f1"],
-  [/(delta\.)?clean_fp_rate/g, ko.names.metrics],
+  [/(delta\.)?clean_fp_rate/g, tx.names.metrics],
 ];
 
 export const plain = (text: string): string => METRICS.reduce((t, [from, to]) => t.replace(from, to), text);
 
 /** The hand-over names the templates use. */
 const PORTS: Record<string, string> = {
-  paper: ko.names.portsPaper,
-  answer: ko.names.portsAnswer,
-  feedback: ko.names.portsFeedback,
-  grade: ko.names.portsGrade,
-  verdict: ko.names.portsVerdict,
-  approved: ko.names.portsApproved,
-  score: ko.names.portsScore,
-  errors: ko.names.portsErrors,
-  ok: ko.names.portsOk,
-  reason: ko.names.portsReason,
-  plan: ko.names.portsPlan,
-  code: ko.names.portsCode,
-  review: ko.names.portsReview,
-  item: ko.names.portsItem,
-  question: ko.names.portsQuestion,
-  problem: ko.names.portsProblem,
-  student: ko.names.portsStudent,
-  graded: ko.names.portsGraded,
-  correct: ko.names.portsCorrect,
-  explanation: ko.names.portsExplanation,
-  summary: ko.names.portsSummary,
-  category: ko.names.portsCategory,
-  result: ko.names.portsResult,
-  draft: ko.names.portsDraft,
-  title: ko.names.portsTitle,
-  topic: ko.names.portsTopic,
-  solution: ko.names.portsSolution,
-  comment: ko.names.portsComment,
+  paper: tx.names.portsPaper,
+  answer: tx.names.portsAnswer,
+  feedback: tx.names.portsFeedback,
+  grade: tx.names.portsGrade,
+  verdict: tx.names.portsVerdict,
+  approved: tx.names.portsApproved,
+  score: tx.names.portsScore,
+  errors: tx.names.portsErrors,
+  ok: tx.names.portsOk,
+  reason: tx.names.portsReason,
+  plan: tx.names.portsPlan,
+  code: tx.names.portsCode,
+  review: tx.names.portsReview,
+  item: tx.names.portsItem,
+  question: tx.names.portsQuestion,
+  problem: tx.names.portsProblem,
+  student: tx.names.portsStudent,
+  graded: tx.names.portsGraded,
+  correct: tx.names.portsCorrect,
+  explanation: tx.names.portsExplanation,
+  summary: tx.names.portsSummary,
+  category: tx.names.portsCategory,
+  result: tx.names.portsResult,
+  draft: tx.names.portsDraft,
+  title: tx.names.portsTitle,
+  topic: tx.names.portsTopic,
+  solution: tx.names.portsSolution,
+  comment: tx.names.portsComment,
 };
 
 /** The field names a model is asked to use, so that the screen always has a Korean word for them. */

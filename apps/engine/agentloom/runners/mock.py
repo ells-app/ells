@@ -33,7 +33,7 @@ class MockRunner:
         error = params.get("mock_error")
         if error:
             kind = str(error) if str(error) in _KINDS else "other"
-            raise RunnerError(kind, f"Mock 실행기가 오류를 흉내냅니다 ({error}).")  # type: ignore[arg-type]
+            raise RunnerError(kind, "모의 실행에서 일부러 낸 오류입니다. 오류 흉내 설정을 끄고 다시 실행하세요.")  # type: ignore[arg-type]
 
         responses = params.get("mock_responses")
         item: Any

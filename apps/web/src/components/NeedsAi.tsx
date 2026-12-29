@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Helper } from "@/lib/convert";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** The AI that writes drafts and edits right now. Null until the engine has answered (or when it cannot). */
 export function useHelperAi(): Helper | null {
@@ -19,8 +19,8 @@ export function useHelperAi(): Helper | null {
 export function NeedsAi({ className = "" }: { className?: string }) {
   return (
     <p className={`text-[13px] text-dim ${className}`} data-testid="needs-ai">
-      {ko.ai.needs}{" "}
-      <Link href="/connections" target="_blank" className="font-bold text-ink underline">{ko.connections.connect}</Link>
+      {tx.ai.needs}{" "}
+      <Link href="/connections" target="_blank" className="font-bold text-ink underline">{tx.connections.connect}</Link>
     </p>
   );
 }

@@ -11,9 +11,9 @@ import { hasInput, inputOf, InputFields } from "./InputFields";
 import { VersionLine } from "./VersionLine";
 import { cardNames, chanceWords, commentary, headline, versionDiff } from "@/lib/versionDiff";
 import { NeedsAi } from "./NeedsAi";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
-const t = ko.compare;
+const t = tx.compare;
 const POLL_MS = 1500;
 const SIZES = [5, 10, 20] as const;
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -79,7 +79,7 @@ function Setup({ graphId }: { graphId: string }) {
   const n = input?.kind === "folder" || !given ? size : Math.min(size, given);
   const calls = n * (sessions(a ?? null).length + sessions(b ?? null).length) + n;
   const accounts = [...new Set([...sessions(a ?? null), ...sessions(b ?? null)].map((s) => String(configOf(s).runner ?? "claude_code")).concat(judges?.[judge]?.runner ?? []))]
-    .map((r) => ko.ai.runnerNames[r as keyof typeof ko.ai.runnerNames] ?? r).join(", ");
+    .map((r) => tx.ai.runnerNames[r as keyof typeof tx.ai.runnerNames] ?? r).join(", ");
   const ready = latest && latest.version > 1 && a && b && boxes && input && hasInput(input) && judges && judges.length > 0;
 
   const suggest = async () => {

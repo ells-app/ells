@@ -2,7 +2,7 @@
 import { whenText, object, toward } from "./sentence";
 import { portName } from "./names";
 import { COMPANIES, type Company } from "./ai";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type PreviewValue = { name: string; label: string; value?: string };
 
@@ -19,7 +19,7 @@ export function previewParts(template: string, values: PreviewValue[], aliases: 
     if (!value && m[1] === undefined) continue; // braces that name nothing are ordinary text
     if (m.index > at) out.push({ text: template.slice(at, m.index) });
     if (value) {
-      const known = value.value === undefined ? value.label : ko.stationCards.previewParts(value.label, value.value.length.toLocaleString("ko-KR"));
+      const known = value.value === undefined ? value.label : tx.stationCards.previewParts(value.label, value.value.length.toLocaleString(tx.locale));
       out.push({ mark: `[${known}]` });
     }
     at = m.index + m[0].length;
@@ -40,8 +40,8 @@ export function outputFields(config: Record<string, unknown>): string[] {
 export function carried(edge: Edge, fields: string[]): string {
   const config = edge.data?.config ?? {};
   if (config.mode === "field") return portName(String(config.field ?? ""));
-  if (config.mode === "file") return ko.stationCards.carried;
-  return fields.length ? fields.map((f) => portName(f)).join(", ") : ko.stationCards.carried2;
+  if (config.mode === "file") return tx.stationCards.carried;
+  return fields.length ? fields.map((f) => portName(f)).join(", ") : tx.stationCards.carried2;
 }
 
 /** The "condition" card of a connection, or null when it is always taken. */
@@ -51,10 +51,10 @@ export function conditionCard(edge: Edge, sourceName: string, targetName: string
   const loop = edge.data?.kind === "loop";
   if (!condition && !loop) return null;
   const name = String((config.mode === "field" ? config.field : config.as) ?? "");
-  const what = name ? portName(name, ko.stationCards.conditionCard(sourceName)) : ko.stationCards.conditionCard2;
-  const title = condition ? whenText(condition).replace(/이?면$/, "") : ko.stationCards.conditionCard3;
-  const max = !loop ? "" : typeof config.max_iterations === "number" ? ko.stationCards.conditionCard4(config.max_iterations) : ko.stationCards.conditionCard5;
-  return { title, body: ko.stationCards.conditionCardBody3(object(what), toward(targetName), loop ? ko.stationCards.conditionCardBody : ko.stationCards.conditionCardBody2, max) };
+  const what = name ? portName(name, tx.stationCards.conditionCard(sourceName)) : tx.stationCards.conditionCard2;
+  const title = condition ? whenText(condition).replace(/이?면$|,$/, "") : tx.stationCards.conditionCard3;
+  const max = !loop ? "" : typeof config.max_iterations === "number" ? tx.stationCards.conditionCard4(config.max_iterations) : tx.stationCards.conditionCard5;
+  return { title, body: tx.stationCards.conditionCardBody3(object(what), toward(targetName), loop ? tx.stationCards.conditionCardBody : tx.stationCards.conditionCardBody2, max) };
 }
 
 const CLAUDE = [["sonnet", "Claude Sonnet"], ["opus", "Claude Opus"], ["haiku", "Claude Haiku"]];
@@ -67,17 +67,17 @@ const API: Record<Company, [string, string][]> = {
 export const MANUAL = "manual";
 
 export const GROUPS = {
-  practice: ko.stationCards.groupsPractice,
-  claude: ko.stationCards.groupsClaude,
-  openai: ko.stationCards.groupsOpenai,
-  gemini: ko.stationCards.groupsGemini,
-  local: ko.stationCards.groupsLocal,
+  practice: tx.stationCards.groupsPractice,
+  claude: tx.stationCards.groupsClaude,
+  openai: tx.stationCards.groupsOpenai,
+  gemini: tx.stationCards.groupsGemini,
+  local: tx.stationCards.groupsLocal,
   manual: "",
 } as const;
 export type Group = keyof typeof GROUPS;
 export type ModelChoice = { value: string; label: string; group: Group };
 
-export const PRETEND = ko.stationCards.pretend;
+export const PRETEND = tx.stationCards.pretend;
 
 /**
  * The model drop-down, grouped by company: choosing a model also chooses what runs it. Values read "runner|model".
@@ -86,34 +86,34 @@ export const PRETEND = ko.stationCards.pretend;
 export function modelChoices(installed: string[]): ModelChoice[] {
   const cli: Record<Company, ModelChoice[]> = {
     claude: CLAUDE.map(([m, label]) => ({ value: `claude_code|${m}`, label, group: "claude" })),
-    openai: [{ value: "codex|default", label: ko.ai.viaCli("GPT", ko.ai.runnerNames.codex), group: "openai" }],
-    gemini: [{ value: "gemini_cli|default", label: ko.ai.viaCli("Gemini", ko.ai.runnerNames.gemini_cli), group: "gemini" }],
+    openai: [{ value: "codex|default", label: tx.ai.viaCli("GPT", tx.ai.runnerNames.codex), group: "openai" }],
+    gemini: [{ value: "gemini_cli|default", label: tx.ai.viaCli("Gemini", tx.ai.runnerNames.gemini_cli), group: "gemini" }],
   };
   return [
     { value: "mock|", label: PRETEND, group: "practice" },
-    ...COMPANIES.flatMap((c) => [...cli[c], ...API[c].map(([m, label]): ModelChoice => ({ value: `api|${m}`, label: ko.ai.viaKey(label), group: c }))]),
+    ...COMPANIES.flatMap((c) => [...cli[c], ...API[c].map(([m, label]): ModelChoice => ({ value: `api|${m}`, label: tx.ai.viaKey(label), group: c }))]),
     ...installed.map((m): ModelChoice => ({ value: `ollama|${m}`, label: m, group: "local" })),
-    { value: MANUAL, label: ko.stationCards.modelChoicesLabel, group: "manual" },
+    { value: MANUAL, label: tx.stationCards.modelChoicesLabel, group: "manual" },
   ];
 }
 
 /** The chosen model in one line: "티처: Claude Sonnet". `installed` is null while Ollama has not answered. */
 export function chosenModel(runner: string, model: string, installed: string[] | null): string {
   if (runner === "mock") return PRETEND;
-  if (!model) return ko.stationCards.chosenModel;
-  if (runner === "claude_code") return ko.stationCards.chosenModel2(CLAUDE.find(([m]) => m === model)?.[1] ?? model);
-  const name = model === "default" ? ko.stationCards.cliDefault : model;
-  if (runner === "codex") return ko.stationCards.chosenCodex(name);
-  if (runner === "gemini_cli") return ko.stationCards.chosenGemini(name);
-  if (runner === "ollama") return installed && !installed.includes(model) ? ko.stationCards.chosenModel3(model) : ko.stationCards.chosenModel4(model);
+  if (!model) return tx.stationCards.chosenModel;
+  if (runner === "claude_code") return tx.stationCards.chosenModel2(CLAUDE.find(([m]) => m === model)?.[1] ?? model);
+  const name = model === "default" ? tx.stationCards.cliDefault : model;
+  if (runner === "codex") return tx.stationCards.chosenCodex(name);
+  if (runner === "gemini_cli") return tx.stationCards.chosenGemini(name);
+  if (runner === "ollama") return installed && !installed.includes(model) ? tx.stationCards.chosenModel3(model) : tx.stationCards.chosenModel4(model);
   return `API: ${model}`;
 }
 
 export const RUN_MODES = [
-  { value: "claude_code", label: ko.stationCards.runModesLabel },
-  { value: "codex", label: ko.stationCards.runModesCodex },
-  { value: "gemini_cli", label: ko.stationCards.runModesGemini },
-  { value: "ollama", label: ko.stationCards.runModesLabel2 },
+  { value: "claude_code", label: tx.stationCards.runModesLabel },
+  { value: "codex", label: tx.stationCards.runModesCodex },
+  { value: "gemini_cli", label: tx.stationCards.runModesGemini },
+  { value: "ollama", label: tx.stationCards.runModesLabel2 },
   { value: "api", label: "API (GPT, Gemini, Claude)" },
-  { value: "mock", label: ko.stationCards.runModesLabel3 },
+  { value: "mock", label: tx.stationCards.runModesLabel3 },
 ];

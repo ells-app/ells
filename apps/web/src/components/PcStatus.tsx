@@ -10,7 +10,7 @@ import { readGauge } from "@/lib/resources";
 import { useRunStore } from "@/store/runStore";
 import { Dot } from "./HeaderStatus";
 import { Modal } from "./Modal";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 export type Check = { key: "ollama" | "claude" | "gpu" | "disk"; name: string; ok: boolean; value: string; how: string; help: string };
 
@@ -30,27 +30,27 @@ export function useChecks(tick: number, quotaUntil: string | null | undefined, f
   const ai = runners ? connectedAi(runners) : null;
   const ollama = runners?.find((r) => r.name === "ollama");
   const claudeCheck: Check | null = runners ? {
-    key: "claude", name: ko.home.aiCheck, ok: Boolean(ai) && quotaUntil === undefined,
-    value: !ai ? ko.ai.none : quotaUntil !== undefined ? ko.home.quotaCell(quotaUntil ? fmtClock(quotaUntil) : "") : ko.ai.connected(ai),
-    how: ai ? "" : ko.home.howAi, help: ko.home.helpAi,
+    key: "claude", name: tx.home.aiCheck, ok: Boolean(ai) && quotaUntil === undefined,
+    value: !ai ? tx.ai.none : quotaUntil !== undefined ? tx.home.quotaCell(quotaUntil ? fmtClock(quotaUntil) : "") : tx.ai.connected(ai),
+    how: ai ? "" : tx.home.howAi, help: tx.home.helpAi,
   } : null;
   const ollamaCheck: Check | null = ollama ? {
     key: "ollama", name: "Ollama", ok: ollama.available,
-    value: ollama.available ? ko.home.ollamaCell(ollama.models?.length ?? 0) : ko.home.off,
-    how: ollama.available ? "" : ko.home.howOllama, help: ko.home.helpOllama,
+    value: ollama.available ? tx.home.ollamaCell(ollama.models?.length ?? 0) : tx.home.off,
+    how: ollama.available ? "" : tx.home.howOllama, help: tx.home.helpOllama,
   } : null;
   out.push(...(first ? [claudeCheck, ollamaCheck] : [ollamaCheck, claudeCheck]).filter((c) => c !== null));
   if (res) {
     const g = readGauge(res);
     const known = g.budgetMb !== null;
     out.push({
-      key: "gpu", name: ko.home.gpu, ok: known && (g.ratio ?? 0) <= 0.8,
-      value: !known ? ko.home.gpuUnknown : first ? ko.home.gpuFree(fmtMb(Math.max(0, g.budgetMb! - g.usedMb))) : ko.home.gpuUsed(fmtMb(g.budgetMb!), fmtMb(g.usedMb)),
-      how: known ? "" : ko.home.howGpu, help: ko.home.helpGpu,
+      key: "gpu", name: tx.home.gpu, ok: known && (g.ratio ?? 0) <= 0.8,
+      value: !known ? tx.home.gpuUnknown : first ? tx.home.gpuFree(fmtMb(Math.max(0, g.budgetMb! - g.usedMb))) : tx.home.gpuUsed(fmtMb(g.budgetMb!), fmtMb(g.usedMb)),
+      how: known ? "" : tx.home.howGpu, help: tx.home.helpGpu,
     });
   }
   if (disk !== null && !first) {
-    out.push({ key: "disk", name: ko.home.disk, ok: disk >= LOW_DISK_GB, value: ko.home.diskFree(Math.round(disk)), how: disk >= LOW_DISK_GB ? "" : ko.home.howDisk, help: ko.home.helpDisk });
+    out.push({ key: "disk", name: tx.home.disk, ok: disk >= LOW_DISK_GB, value: tx.home.diskFree(Math.round(disk)), how: disk >= LOW_DISK_GB ? "" : tx.home.howDisk, help: tx.home.helpDisk });
   }
   return out;
 }
@@ -59,9 +59,9 @@ export function useHelp() {
   const [help, setHelp] = useState<Check | null>(null);
   const dialog = help && (
     <Modal title={help.help} onClose={() => setHelp(null)} testId="help-dialog">
-      {help.key === "claude" && <Link href="/connections" className="btn-secondary">{ko.connections.connect}</Link>}
-      {help.key === "gpu" && <Link href="/settings" className="btn-secondary">{ko.home.helpSettings}</Link>}
-      <button type="button" className="btn-primary" onClick={() => setHelp(null)}>{ko.home.helpClose}</button>
+      {help.key === "claude" && <Link href="/connections" className="btn-secondary">{tx.connections.connect}</Link>}
+      {help.key === "gpu" && <Link href="/settings" className="btn-secondary">{tx.home.helpSettings}</Link>}
+      <button type="button" className="btn-primary" onClick={() => setHelp(null)}>{tx.home.helpClose}</button>
     </Modal>
   );
   return { show: setHelp, dialog };
@@ -71,7 +71,7 @@ export function PcStatus({ checks }: { checks: Check[] }) {
   const help = useHelp();
   return (
     <section id="pc" className="card relative grid grid-cols-[150px_repeat(4,minmax(0,1fr))] items-center px-1.5 pb-4 pt-7" data-testid="home-pc">
-      <h2 className="pl-5 text-[15px] font-bold">{ko.home.pcTitle}</h2>
+      <h2 className="pl-5 text-[15px] font-bold">{tx.home.pcTitle}</h2>
       {checks.map((c) => (
         <div key={c.key} className="flex flex-col gap-1 border-l border-line px-5" data-testid={`pc-${c.key}`} data-ok={String(c.ok)}>
           <span className="flex items-center gap-2 text-[13px] text-dim">{(c.key !== "disk" || !c.ok) && <Dot ok={c.ok} />}{c.name}</span>
@@ -79,7 +79,7 @@ export function PcStatus({ checks }: { checks: Check[] }) {
           {c.how && <button type="button" className="self-start text-[13px] underline" data-testid={`how-${c.key}`} onClick={() => help.show(c)}>{c.how}</button>}
         </div>
       ))}
-      <Link href="/connections" className="absolute right-4 top-2 text-[13px] underline" data-testid="manage-connections">{ko.connections.manage}</Link>
+      <Link href="/connections" className="absolute right-4 top-2 text-[13px] underline" data-testid="manage-connections">{tx.connections.manage}</Link>
       {help.dialog}
     </section>
   );

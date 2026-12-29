@@ -9,7 +9,7 @@ import type { Connection } from "@/lib/convert";
 import { useRunStore } from "@/store/runStore";
 import { AppHeader } from "./AppHeader";
 import { ConnectionHelper } from "./ConnectionHelper";
-import { ko } from "../copy/ko";
+import { tx } from "../copy";
 
 /** A card's line: the dot, then what the check found. */
 function State({ id, c, text }: { id: string; c: Connection | undefined; text: string }) {
@@ -84,41 +84,41 @@ export function ConnectionsScreen() {
     return (
       <section key={company} className="card px-6 py-4" data-testid={`conn-${company}`} data-status={checking ? "checking" : ready ? "ok" : "off"}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="text-[15px] font-black">{ko.connections.names[company]}</h2>
-          <span className="mr-auto text-[13px] text-dim">{ko.connections.uses[company]}</span>
+          <h2 className="text-[15px] font-black">{tx.connections.names[company]}</h2>
+          <span className="mr-auto text-[13px] text-dim">{tx.connections.uses[company]}</span>
           <p className="flex items-center gap-2 text-sm font-medium" data-testid="card-state">
             <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: checking ? "var(--color-line)" : ready ? "var(--color-line-1)" : "var(--color-line-2)" }} />
-            {checking ? ko.connections.checking : ready ? ko.connections.status.ok : ko.connections.notConnected}
+            {checking ? tx.connections.checking : ready ? tx.connections.status.ok : tx.connections.notConnected}
           </p>
-          {!checking && !ready && <button type="button" className="btn-primary" data-testid="connect" onClick={() => show(cli)}>{ko.connections.connect}</button>}
+          {!checking && !ready && <button type="button" className="btn-primary" data-testid="connect" onClick={() => show(cli)}>{tx.connections.connect}</button>}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3" data-testid={`line-${cli}`} data-status={c?.status ?? "checking"}>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold">{ko.connections.ways[cli]}</p>
+            <p className="text-[13px] font-bold">{tx.connections.ways[cli]}</p>
             <State id={cli} c={c} text={statusLabel(cli, c)} />
             {c && <p className="mt-0.5 text-[13px] text-dim [overflow-wrap:anywhere]" data-testid="conn-detail">{detailLine(cli, c)}</p>}
           </div>
           {c && (needsConnecting(cli, c)
-            ? <button type="button" className="btn-secondary" data-testid="connect-line" onClick={() => show(cli)}>{ko.connections.connect}</button>
+            ? <button type="button" className="btn-secondary" data-testid="connect-line" onClick={() => show(cli)}>{tx.connections.connect}</button>
             : (
               <div className="flex items-center gap-2">
-                {(cli === "gemini_cli" || !c.logged_in) && <button type="button" className="btn-secondary" data-testid="login-check" onClick={() => void loginCheck(cli)}>{ko.connections.loginCheck}</button>}
-                <button type="button" className="btn-secondary" data-testid="recheck" onClick={() => void check(cli)}>{ko.connections.recheck}</button>
+                {(cli === "gemini_cli" || !c.logged_in) && <button type="button" className="btn-secondary" data-testid="login-check" onClick={() => void loginCheck(cli)}>{tx.connections.loginCheck}</button>}
+                <button type="button" className="btn-secondary" data-testid="recheck" onClick={() => void check(cli)}>{tx.connections.recheck}</button>
               </div>
             ))}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3" data-testid={`line-key-${provider}`} data-status={!keys ? "checking" : key?.set ? "ok" : "no_key"}>
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold">{ko.connections.keyWay(ko.connections.providers[provider])}</p>
+            <p className="text-[13px] font-bold">{tx.connections.keyWay(tx.connections.providers[provider])}</p>
             <p className="flex items-center gap-2 text-sm font-medium">
               <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: !keys ? "var(--color-line)" : key?.set ? "var(--color-line-1)" : "var(--color-line-2)" }} />
-              {!keys ? ko.connections.checking : key?.set ? ko.connections.status.ok : ko.connections.status.no_key}
+              {!keys ? tx.connections.checking : key?.set ? tx.connections.status.ok : tx.connections.status.no_key}
             </p>
-            {key?.set && <p className="mt-0.5 text-[13px] text-dim">{ko.connections.keyHave(ko.connections.providers[provider], key.last4 ?? "")}</p>}
+            {key?.set && <p className="mt-0.5 text-[13px] text-dim">{tx.connections.keyHave(tx.connections.providers[provider], key.last4 ?? "")}</p>}
           </div>
           {keys && (key?.set
-            ? <button type="button" className="btn-secondary" data-testid="key-manage" onClick={() => show(`key:${provider}`)}>{ko.connections.configure}</button>
-            : <button type="button" className="btn-secondary" data-testid="connect-line" onClick={() => show(`key:${provider}`)}>{ko.connections.connect}</button>)}
+            ? <button type="button" className="btn-secondary" data-testid="key-manage" onClick={() => show(`key:${provider}`)}>{tx.connections.configure}</button>
+            : <button type="button" className="btn-secondary" data-testid="connect-line" onClick={() => show(`key:${provider}`)}>{tx.connections.connect}</button>)}
         </div>
       </section>
     );
@@ -131,11 +131,11 @@ export function ConnectionsScreen() {
         <main className="min-w-0 flex-1 overflow-auto" onClick={() => setMenu(null)}>
           <div className="page-column flex flex-col gap-3 px-8 py-9" data-testid="connections">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-black">{ko.connections.title}</h1>
-              <button type="button" className="btn-secondary ml-auto" data-testid="recheck-all" onClick={checkAll}>{ko.connections.recheckAll}</button>
+              <h1 className="text-2xl font-black">{tx.connections.title}</h1>
+              <button type="button" className="btn-secondary ml-auto" data-testid="recheck-all" onClick={checkAll}>{tx.connections.recheckAll}</button>
             </div>
-            <p className="mb-2 text-sm text-dim">{ko.connections.intro}</p>
-            {error && <p role="alert" className="rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{ko.connections.loadError(error)}</p>}
+            <p className="mb-2 text-sm text-dim">{tx.connections.intro}</p>
+            {error && <p role="alert" className="rounded-field border border-ink bg-tint-out text-on-tint-out px-3 py-2 text-sm">{tx.connections.loadError(error)}</p>}
             {CARDS.map((id) => {
               if ((COMPANIES as readonly string[]).includes(id)) return companyCard(id as Company);
               const what = id as "ollama" | "training" | "project" | "gpu";
@@ -156,26 +156,26 @@ export function ConnectionsScreen() {
                 <section key={id} className="card flex flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4" data-testid={`conn-${id}`} data-status={c?.status ?? "checking"}>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3">
-                      <h2 className="text-[15px] font-black">{ko.connections.names[id]}</h2>
-                      <span className="text-[13px] text-dim">{ko.connections.uses[id]}</span>
+                      <h2 className="text-[15px] font-black">{tx.connections.names[id]}</h2>
+                      <span className="text-[13px] text-dim">{tx.connections.uses[id]}</span>
                     </div>
                     <div className="mt-1.5"><State id={id} c={c} text={statusLabel(id, c)} /></div>
                     {c && <p className="mt-0.5 text-[13px] text-dim [overflow-wrap:anywhere]" data-testid="conn-detail">{detailLine(id, c)}</p>}
                   </div>
                   {c && !info && (needsConnecting(id, c)
-                    ? <button type="button" className="btn-primary" data-testid="connect" onClick={() => { setTidy(false); setOpen(id); }}>{ko.connections.connect}</button>
+                    ? <button type="button" className="btn-primary" data-testid="connect" onClick={() => { setTidy(false); setOpen(id); }}>{tx.connections.connect}</button>
                     : (
                       <div className="relative flex items-center gap-2">
-                        <button type="button" className="btn-secondary" data-testid="recheck" onClick={() => void check(id)}>{ko.connections.recheck}</button>
-                        <button type="button" className="btn-secondary" aria-label={ko.connections.menu(ko.connections.names[id])} data-testid="conn-menu"
+                        <button type="button" className="btn-secondary" data-testid="recheck" onClick={() => void check(id)}>{tx.connections.recheck}</button>
+                        <button type="button" className="btn-secondary" aria-label={tx.connections.menu(tx.connections.names[id])} data-testid="conn-menu"
                           onClick={(e) => { e.stopPropagation(); setMenu(menu === id ? null : id); }}>⋯</button>
                         {menu === id && (
                           <div className="absolute right-0 top-full z-10 mt-1 flex w-36 flex-col rounded-panel border border-line bg-surface p-1 shadow-lg">
                             {id === "ollama"
-                              ? <Link href="/settings" className="rounded-field px-3 py-1.5 text-sm hover:bg-bg">{ko.connections.configure}</Link>
-                              : <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" onClick={() => setOpen(id)}>{ko.connections.configure}</button>}
-                            {id === "ollama" && <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" data-testid="tidy-models" onClick={() => { setTidy(true); setOpen(id); }}>{ko.connections.models_title}</button>}
-                            {canDisconnect(id, c) && <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" onClick={() => void disconnect(id)}>{ko.connections.disconnect}</button>}
+                              ? <Link href="/settings" className="rounded-field px-3 py-1.5 text-sm hover:bg-bg">{tx.connections.configure}</Link>
+                              : <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" onClick={() => setOpen(id)}>{tx.connections.configure}</button>}
+                            {id === "ollama" && <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" data-testid="tidy-models" onClick={() => { setTidy(true); setOpen(id); }}>{tx.connections.models_title}</button>}
+                            {canDisconnect(id, c) && <button type="button" className="rounded-field px-3 py-1.5 text-left text-sm hover:bg-bg" onClick={() => void disconnect(id)}>{tx.connections.disconnect}</button>}
                           </div>
                         )}
                       </div>
@@ -192,7 +192,7 @@ export function ConnectionsScreen() {
                           setError(err instanceof Error ? err.message : String(err));
                         }
                       }} />
-                      {ko.connections.autostart}
+                      {tx.connections.autostart}
                     </label>
                   )}
                 </section>

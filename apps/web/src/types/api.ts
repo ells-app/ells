@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/about/check-update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check Update */
+        post: operations["check_update_about_check_update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/about/open-data-folder": {
         parameters: {
             query?: never;
@@ -736,6 +753,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Language
+         * @description The saved choice and the language it means on this PC. The web asks before it draws anything.
+         */
+        get: operations["language_language_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/presets/scicheck-promotion": {
         parameters: {
             query?: never;
@@ -1105,7 +1142,8 @@ export interface paths {
         put?: never;
         /**
          * Copy Sample Papers
-         * @description Copies templates/sample-data/papers/*.md into data/datasets/papers/ (never overwrites a file that is there).
+         * @description Copies the sample papers into data/datasets/ (never overwrites a file that is there). English ones keep to
+         *     their own folders, so that they never mix with Korean copies made earlier.
          */
         post: operations["copy_sample_papers_samples_papers_post"];
         delete?: never;
@@ -1146,6 +1184,27 @@ export interface paths {
         get: operations["templates_templates_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Practise Template
+         * @description A copy of the example team, every model replaced by the mock runner, run to the end at once. Human
+         *     stations approve by themselves. Nothing that uses an account or money is called.
+         */
+        post: operations["practise_template_templates__template_id__practice_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3828,6 +3887,12 @@ export interface components {
              */
             helper_ai: "" | "claude_code" | "codex" | "gemini_cli" | "api";
             /**
+             * Language
+             * @default auto
+             * @enum {string}
+             */
+            language: "auto" | "ko" | "en";
+            /**
              * Max Concurrent
              * @default 2
              */
@@ -4197,6 +4262,24 @@ export interface components {
              */
             run_status: string;
         };
+        /** Update */
+        Update: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "newer" | "latest" | "offline" | "refused";
+            /**
+             * Url
+             * @default https://github.com/ells-app/ells/releases
+             */
+            url: string;
+            /**
+             * Version
+             * @default
+             */
+            version: string;
+        };
         /** Upload */
         Upload: {
             /**
@@ -4274,6 +4357,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["About"];
+                };
+            };
+        };
+    };
+    check_update_about_check_update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Update"];
                 };
             };
         };
@@ -5602,6 +5705,28 @@ export interface operations {
             };
         };
     };
+    language_language_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
     scicheck_promotion_presets_scicheck_promotion_get: {
         parameters: {
             query?: never;
@@ -6333,6 +6458,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateInfo"][];
+                };
+            };
+        };
+    };
+    practise_template_templates__template_id__practice_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
