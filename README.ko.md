@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="팀이 실행되는 화면: 정거장이 차례로 켜지고, 점수가 낮아 비평으로 되돌아간 뒤, 결과 문서가 나옵니다" width="840">
+  <img src="docs/images/ko/demo.gif" alt="팀이 실행되는 화면: 정거장이 차례로 켜지고, 점수가 낮아 비평으로 되돌아간 뒤, 결과 문서가 나옵니다" width="840">
 </p>
 
 <p align="center"><em>가짜 데이터와 흉내 낸 AI 응답으로 찍었습니다. <strong>0.2.0 버전부터 영어 화면도 지원합니다.</strong></em></p>
@@ -67,8 +67,8 @@ AI는 Claude Code, Codex CLI, Gemini CLI, Ollama, API 키 가운데 하나 이�
 ells는 개인이 만든 무료 오픈소스라서 유료 코드 서명 인증서가 없습니다. 그래서 설치 파일을 처음 열면 Windows가 경고합니다. 이 저장소에서 받은 파일인지 확인한 뒤 **추가 정보**, **실행**을 차례로 누릅니다.
 
 <p>
-  <img src="docs/images/smartscreen-1.png" alt="'추가 정보' 링크와 '실행 안 함' 버튼이 있는 경고 창" width="360">
-  <img src="docs/images/smartscreen-2.png" alt="'추가 정보'를 누른 뒤 '실행' 버튼이 나타난 경고 창" width="360">
+  <img src="docs/images/ko/smartscreen-1.png" alt="'추가 정보' 링크와 '실행 안 함' 버튼이 있는 경고 창" width="360">
+  <img src="docs/images/ko/smartscreen-2.png" alt="'추가 정보'를 누른 뒤 '실행' 버튼이 나타난 경고 창" width="360">
 </p>
 
 브라우저가 내려받기를 막으면 내려받기 목록에서 **유지**를 고릅니다.
@@ -89,15 +89,15 @@ Get-FileHash .\ells-setup-0.2.0.exe -Algorithm SHA256
 
 **1. 정거장 놓기.** 할 일마다 정거장을 하나 놓고, 어떤 AI가 무슨 일을 할지 적습니다.
 
-<img src="docs/images/step1.png" alt="비평 정거장을 골라 오른쪽에 설정 창이 열린 편집기" width="640">
+<img src="docs/images/ko/step1.png" alt="비평 정거장을 골라 오른쪽에 설정 창이 열린 편집기" width="640">
 
 **2. 선 잇기.** 이은 선이 순서가 됩니다. 점수가 낮으면 앞으로 돌아가는 선도 긋습니다.
 
-<img src="docs/images/step2.png" alt="다섯 정거장이 선으로 이어지고 점수 매기기에서 비평으로 되돌아가는 선이 있는 노선도" width="640">
+<img src="docs/images/ko/step2.png" alt="다섯 정거장이 선으로 이어지고 점수 매기기에서 비평으로 되돌아가는 선이 있는 노선도" width="640">
 
 **3. 실행.** AI가 차례로 일합니다. 끝나면 결과 문서가 맨 위에 옵니다.
 
-<img src="docs/images/step3.png" alt="다듬은 글이 위에 있고 아래에 정거장 노선이 있는 실행 결과" width="640">
+<img src="docs/images/ko/step3.png" alt="다듬은 글이 위에 있고 아래에 정거장 노선이 있는 실행 결과" width="640">
 
 ## 예시 팀
 

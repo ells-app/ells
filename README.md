@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/demo.gif" alt="A team running: the stations light up in turn, a low score sends the work back to the critique, and the finished document appears" width="840">
+  <img src="docs/images/en/demo.gif" alt="A team running: the stations light up in turn, a low score sends the work back to the critique, and the finished document appears" width="840">
 </p>
 
 <p align="center"><em>Made-up data and simulated AI replies. The pictures show the Korean interface; <strong>the app also comes in English from version 0.2.0.</strong></em></p>
@@ -64,11 +64,11 @@ You also need at least one AI: Claude Code, Codex CLI, Gemini CLI, Ollama or an 
 
 ### "Windows protected your PC"
 
-ells is free open source made by an individual and has no paid code signing certificate, so Windows warns you the first time you run the installer. Check that you downloaded it from this repository, then click **More info** and **Run anyway**. (Screens below are from Korean Windows: **추가 정보**, then **실행**.)
+ells is free open source made by an individual and has no paid code signing certificate, so Windows warns you the first time you run the installer. Check that you downloaded it from this repository, then click **More info** and **Run anyway**. The pictures below are illustrations, not screenshots.
 
 <p>
-  <img src="docs/images/smartscreen-1.png" alt="The warning window with the More info link and a Don't run button" width="360">
-  <img src="docs/images/smartscreen-2.png" alt="The same window after More info, with a Run anyway button" width="360">
+  <img src="docs/images/en/smartscreen-1.png" alt="Illustration: the warning window with the More info link and a Don't run button" width="360">
+  <img src="docs/images/en/smartscreen-2.png" alt="Illustration: the same window after More info, with a Run anyway button" width="360">
 </p>
 
 If your browser blocks the download, choose **Keep** in the download list.
@@ -89,15 +89,15 @@ ells starts in Korean on a Korean Windows and in English on any other; you can c
 
 **1. Place stations.** Add one station for each job, and say which AI does what.
 
-<img src="docs/images/step1.png" alt="The editor with the critique station selected and its settings on the right" width="640">
+<img src="docs/images/en/step1.png" alt="The editor with the critique station selected and its settings on the right" width="640">
 
 **2. Connect lines.** Lines set the order. A line can also go back when the score is too low.
 
-<img src="docs/images/step2.png" alt="Five stations joined by lines, with a line from the score back to the critique" width="640">
+<img src="docs/images/en/step2.png" alt="Five stations joined by lines, with a line from the score back to the critique" width="640">
 
 **3. Run.** The AIs work in turn. When they finish, the result document is at the top.
 
-<img src="docs/images/step3.png" alt="A finished run with the polished text above the line of stations" width="640">
+<img src="docs/images/en/step3.png" alt="A finished run with the polished text above the line of stations" width="640">
 
 ## Example teams
 
